@@ -1,0 +1,30 @@
+---
+description: Expo Metro dev server, dev client, and cache-clear commands
+alwaysApply: false
+globs: apps/mobile/**,apps/mobile/package.json
+---
+
+# Mobile Expo dev (Metro + dev client)
+
+Human runbook: [manual 09](../../docs/manual/09-mobile-app-scaffold.md).
+
+## Commands
+
+| Situation | Command |
+|-----------|---------|
+| Daily Metro | `bun run mobile:dev` (Turbo → `apps/mobile` `dev`) — **development client**, not Expo Go |
+| Stale bundle, stuck Fast Refresh, wrong routes after JS edits | `bun run mobile:dev:clear` or `cd apps/mobile && bun run dev:clear` — Expo **`-c`** clears Metro/transform cache |
+| `EXPO_PUBLIC_*` changed | Restart Metro (`mobile:dev` or `mobile:dev:clear`); env is read at bundler start |
+
+For typical stale-bundle issues, prefer **`mobile:dev:clear`** over deleting `node_modules`.
+
+## Native vs JS-only changes
+
+- **JS / Metro only:** cache clear (`-c`) is usually enough.
+- **Native module, config plugin, or new native dependency:** Metro restart or `-c` is **not** enough — rebuild the dev client (`bun run mobile:prebuild` / `bun run mobile:android` or `mobile:ios`). See [mobile-reacticx.mdc](./mobile-reacticx.mdc).
+
+After adding **`expo-dev-client`** (or similar native deps), a one-time native rebuild may be required.
+
+## Working directory
+
+Expo resolves `app.config.js`, `metro.config.js`, and native folders from **`apps/mobile`**. Root **`mobile:dev:clear`** already `cd`s there. Do **not** use `bun run --filter @repo/mobile` for `dev:clear` — same convention as [manual 13](../../docs/manual/13-package-json-scripts.md) mobile aliases.

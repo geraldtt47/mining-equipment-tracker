@@ -1,0 +1,113 @@
+{
+  "admin": {
+    "email": "admin@admin.com",
+    "password": "password123",
+    "name": "ConMon Admin",
+    "appRole": "ADMIN",
+    "orgRole": "owner",
+    "authRole": "admin"
+  },
+  "managers": [
+    {
+      "email": "thabo.mokoena@mining-demo.example.com",
+      "password": "password123",
+      "name": "Thabo Mokoena",
+      "appRole": "MANAGER",
+      "orgRole": "admin",
+      "authRole": "user",
+      "avatarFile": "man-1.jpg"
+    },
+    {
+      "email": "lerato.nkosi@mining-demo.example.com",
+      "password": "password123",
+      "name": "Lerato Nkosi",
+      "appRole": "MANAGER",
+      "orgRole": "admin",
+      "authRole": "user",
+      "avatarFile": "woman-1.jpg"
+    },
+    {
+      "email": "sizwe.dlamini@mining-demo.example.com",
+      "password": "password123",
+      "name": "Sizwe Dlamini",
+      "appRole": "MANAGER",
+      "orgRole": "admin",
+      "authRole": "user",
+      "avatarFile": "man-2.jpg"
+    }
+  ],
+  "artisans": [
+    {
+      "email": "bongani.khumalo@mining-demo.example.com",
+      "password": "password123",
+      "name": "Bongani Khumalo",
+      "appRole": "ARTISAN",
+      "orgRole": "member",
+      "authRole": "user",
+      "avatarFile": "man-3.jpg"
+    },
+    {
+      "email": "nomsa.ndlovu@mining-demo.example.com",
+      "password": "password123",
+      "name": "Nomsa Ndlovu",
+      "appRole": "ARTISAN",
+      "orgRole": "member",
+      "authRole": "user",
+      "avatarFile": "woman-2.jpg"
+    },
+    {
+      "email": "mandla.zulu@mining-demo.example.com",
+      "password": "password123",
+      "name": "Mandla Zulu",
+      "appRole": "ARTISAN",
+      "orgRole": "member",
+      "authRole": "user",
+      "avatarFile": "man-4.jpg"
+    },
+    {
+      "email": "zanele.mthembu@mining-demo.example.com",
+      "password": "password123",
+      "name": "Zanele Mthembu",
+      "appRole": "ARTISAN",
+      "orgRole": "member",
+      "authRole": "user",
+      "avatarFile": "woman-3.jpg"
+    },
+    {
+      "email": "sipho.mahlangu@mining-demo.example.com",
+      "password": "password123",
+      "name": "Sipho Mahlangu",
+      "appRole": "ARTISAN",
+      "orgRole": "member",
+      "authRole": "user",
+      "avatarFile": "man-5.jpg"
+    },
+    {
+      "email": "ayanda.cele@mining-demo.example.com",
+      "password": "password123",
+      "name": "Ayanda Cele",
+      "appRole": "ARTISAN",
+      "orgRole": "member",
+      "authRole": "user",
+      "avatarFile": "man-6.jpg"
+    },
+    {
+      "email": "karabo.molefe@mining-demo.example.com",
+      "password": "password123",
+      "name": "Karabo Molefe",
+      "appRole": "ARTISAN",
+      "orgRole": "member",
+      "authRole": "user",
+      "avatarFile": "woman-4.jpg"
+    },
+    {
+      "email": "thandiwe.sithole@mining-demo.example.com",
+      "password": "password123",
+      "name": "Thandiwe Sithole",
+      "appRole": "ARTISAN",
+      "orgRole": "member",
+      "authRole": "user",
+      "avatarFile": "woman-5.jpg"
+    }
+  ]
+}

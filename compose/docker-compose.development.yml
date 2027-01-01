@@ -1,0 +1,66 @@
+# Development environment overlay — Traefik on Dokploy
+# Hosts: staging-app.mydomain.com (app) · sync.staging-app.mydomain.com (PowerSync)
+
+services:
+  app:
+    expose:
+      - "3000"
+    environment:
+      POSTGRES_HOST: your-app-development-postgres
+    networks:
+      - default
+      - dokploy-network
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.your-app-development.rule=Host(`staging-app.mydomain.com`)
+      - traefik.http.routers.your-app-development.entrypoints=websecure
+      - traefik.http.routers.your-app-development.tls.certresolver=letsencrypt
+      - traefik.http.routers.your-app-development.middlewares=your-app-development-sablier
+      - traefik.http.services.your-app-development.loadbalancer.server.port=3000
+      - sablier.enable=true
+      - sablier.group=asset-conmon-development
+      - traefik.docker.allownonrunning=true
+      - traefik.http.middlewares.your-app-development-sablier.plugin.sablier.group=asset-conmon-development
+      - traefik.http.middlewares.your-app-development-sablier.plugin.sablier.sablierUrl=http://sablier:10000
+      - traefik.http.middlewares.your-app-development-sablier.plugin.sablier.sessionDuration=15m
+      - traefik.http.middlewares.your-app-development-sablier.plugin.sablier.dynamic.displayName=Asset ConMon Dev
+
+  db:
+    networks:
+      default:
+        aliases:
+          - your-app-development-postgres
+
+  powersync-db-init:
+    environment:
+      PGHOST: your-app-development-postgres
+      PGUSER: ${POSTGRES_USER}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: ${POSTGRES_DB}
+    networks:
+      - default
+
+  powersync:
+    expose:
+      - "8080"
+    environment:
+      POWERSYNC_CONFIG_PATH: /config/config.yaml
+      PS_SOURCE_URI: "postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@your-app-development-postgres:5432/${POSTGRES_DB}"
+      PS_STORAGE_URI: "postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@your-app-development-postgres:5432/powersync"
+      PS_JWKS_URI: "${PS_JWKS_URI:-http://app:3000/api/powersync/keys}"
+      PS_AUTH_AUD: "${PS_AUTH_AUD:-powersync}"
+    networks:
+      - default
+      - dokploy-network
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.conmon-powersync-development.rule=Host(`sync.staging-app.mydomain.com`)
+      - traefik.http.routers.conmon-powersync-development.entrypoints=websecure
+      - traefik.http.routers.conmon-powersync-development.tls.certresolver=letsencrypt
+      - traefik.http.services.conmon-powersync-development.loadbalancer.server.port=8080
+      - traefik.http.services.conmon-powersync-development.loadbalancer.responseforwarding.flushinterval=1ms
+
+networks:
+  default:
+  dokploy-network:
+    external: true

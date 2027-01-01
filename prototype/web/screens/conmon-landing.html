@@ -1,0 +1,3408 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ConMon · Equipment condition monitoring</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: oklch(0.985 0 0);
+        --surface: oklch(1 0 0);
+        --fg: oklch(0.145 0 0);
+        --muted: oklch(0.556 0 0);
+        --border: oklch(0.922 0 0);
+        --accent: oklch(0.511 0.096 186.391);
+        --accent-deep: oklch(0.437 0.078 188.216);
+        --on-accent: oklch(0.984 0.014 180.72);
+
+        --accent-soft: color-mix(in oklch, var(--accent) 14%, transparent);
+        --fg-soft: color-mix(in oklch, var(--fg) 6%, transparent);
+        --muted-surface: color-mix(in oklch, var(--fg) 4%, var(--bg));
+
+        --font-display: "Outfit", system-ui, sans-serif;
+        --font-body: "Outfit", system-ui, sans-serif;
+        --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+
+        --fs-h1: clamp(44px, 6vw, 76px);
+        --fs-h2: clamp(32px, 4vw, 48px);
+        --fs-h3: 22px;
+        --fs-lead: 19px;
+        --fs-body: 16px;
+        --fs-meta: 13px;
+
+        --gap-xs: 8px;
+        --gap-sm: 12px;
+        --gap-md: 20px;
+        --gap-lg: 32px;
+        --gap-xl: 56px;
+        --gap-2xl: 96px;
+        --container: 1120px;
+        --gutter: 32px;
+
+        --radius: 10px;
+        --radius-lg: 16px;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+      html {
+        -webkit-text-size-adjust: 100%;
+        scroll-behavior: smooth;
+      }
+      ::selection {
+        background: color-mix(in oklch, var(--accent) 28%, transparent);
+        color: var(--fg);
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--fg);
+        font-family: var(--font-body);
+        font-size: var(--fs-body);
+        line-height: 1.55;
+        text-rendering: optimizeLegibility;
+        -webkit-font-smoothing: antialiased;
+      }
+      img,
+      svg {
+        display: block;
+        max-width: 100%;
+      }
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+      button {
+        font: inherit;
+        cursor: pointer;
+      }
+      p {
+        text-wrap: pretty;
+      }
+      h1,
+      h2,
+      h3,
+      h4 {
+        text-wrap: balance;
+        font-family: var(--font-display);
+      }
+
+      .container {
+        max-width: var(--container);
+        margin-inline: auto;
+        padding-inline: var(--gutter);
+      }
+      .section {
+        padding-block: clamp(56px, 9vw, var(--gap-2xl));
+      }
+      .section-muted {
+        background: var(--muted-surface);
+      }
+      .section-divider {
+        border: 0;
+        height: 1px;
+        margin: 0;
+        background: var(--border);
+      }
+      .stack {
+        display: flex;
+        flex-direction: column;
+      }
+      .stack > * + * {
+        margin-top: var(--gap-md);
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        gap: var(--gap-md);
+      }
+      .row-between {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--gap-md);
+      }
+      .grid-2 {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: var(--gap-lg);
+      }
+      .grid-3 {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: var(--gap-lg);
+      }
+      @media (max-width: 920px) {
+        .grid-2,
+        .grid-3 {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .h1,
+      h1 {
+        font-family: var(--font-display);
+        font-size: var(--fs-h1);
+        line-height: 1.04;
+        letter-spacing: -0.02em;
+        margin: 0;
+        font-weight: 600;
+      }
+      .h2,
+      h2 {
+        font-family: var(--font-display);
+        font-size: var(--fs-h2);
+        line-height: 1.1;
+        letter-spacing: -0.015em;
+        margin: 0;
+        font-weight: 600;
+      }
+      .h3,
+      h3 {
+        font-size: var(--fs-h3);
+        font-weight: 600;
+        line-height: 1.3;
+        letter-spacing: -0.005em;
+        margin: 0;
+      }
+      .lead {
+        font-size: var(--fs-lead);
+        line-height: 1.55;
+        color: color-mix(in oklch, var(--fg) 58%, var(--muted));
+        max-width: 60ch;
+        margin: 0;
+      }
+      .section-muted .lead,
+      .section-muted .meta,
+      .pricing-enterprise-band p,
+      .pricing-foot,
+      .plan-price-note,
+      .bento-card p,
+      .diff-card p,
+      .showcase-copy .lead {
+        color: color-mix(in oklch, var(--fg) 58%, var(--muted));
+      }
+      .meta {
+        font-family: var(--font-mono);
+        font-size: var(--fs-meta);
+        color: var(--muted);
+        letter-spacing: 0.02em;
+      }
+      .num {
+        font-family: var(--font-mono);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .section-intro {
+        max-width: 42ch;
+        margin-bottom: var(--gap-xl);
+      }
+      .section-intro.centered {
+        margin-inline: auto;
+        text-align: center;
+        max-width: 48ch;
+      }
+      .section-intro .lead {
+        margin-top: 16px;
+      }
+      .section-intro.centered .lead {
+        margin-inline: auto;
+      }
+
+      .topnav {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 20;
+        background: color-mix(in oklch, var(--bg) 92%, transparent);
+        backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--border);
+        transition:
+          background 0.25s ease,
+          border-color 0.25s ease,
+          backdrop-filter 0.25s ease;
+      }
+      .topnav.is-over-hero {
+        background: transparent;
+        backdrop-filter: none;
+        border-bottom-color: transparent;
+      }
+      .topnav-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding-block: 18px;
+        gap: var(--gap-md);
+        max-width: 1280px;
+        margin-inline: auto;
+        padding-inline: clamp(24px, 4vw, 64px);
+      }
+      .topnav .logo {
+        font-family: var(--font-display);
+        font-size: 19px;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+        color: var(--fg);
+        transition: color 0.2s ease;
+      }
+      .topnav.is-over-hero .logo {
+        color: oklch(0.98 0 0);
+      }
+      .topnav nav {
+        display: flex;
+        gap: clamp(16px, 2.5vw, 32px);
+        flex-wrap: wrap;
+      }
+      .topnav nav a {
+        font-size: 14px;
+        font-weight: 500;
+        letter-spacing: 0.02em;
+        color: var(--muted);
+        transition: color 0.2s ease;
+      }
+      .topnav nav a:hover {
+        color: var(--fg);
+      }
+      .topnav.is-over-hero nav a {
+        color: color-mix(in oklch, white 88%, transparent);
+      }
+      .topnav.is-over-hero nav a:hover {
+        color: oklch(1 0 0);
+      }
+      .topnav .nav-cta {
+        display: inline-flex;
+        align-items: center;
+        padding: 8px 22px;
+        min-height: 40px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        color: var(--fg);
+        font-size: 14px;
+        font-weight: 500;
+        letter-spacing: 0.02em;
+        background: transparent;
+        transition:
+          background 0.2s ease,
+          color 0.2s ease,
+          border-color 0.2s ease,
+          transform 0.05s ease;
+      }
+      .topnav .nav-cta:hover {
+        border-color: var(--fg);
+        background: var(--fg-soft);
+      }
+      .topnav .nav-cta:active {
+        transform: translateY(1px);
+      }
+      .topnav.is-over-hero .nav-cta {
+        border-color: color-mix(in oklch, white 80%, transparent);
+        color: oklch(0.98 0 0);
+      }
+      .topnav.is-over-hero .nav-cta:hover {
+        background: color-mix(in oklch, white 12%, transparent);
+        color: oklch(1 0 0);
+        border-color: color-mix(in oklch, white 90%, transparent);
+      }
+      .topnav nav a:focus-visible,
+      .topnav .nav-cta:focus-visible,
+      .btn:focus-visible,
+      a:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 3px;
+      }
+      @media (max-width: 820px) {
+        .topnav nav {
+          display: none;
+        }
+      }
+      .pagefoot {
+        padding-block: var(--gap-xl);
+        color: var(--muted);
+        font-size: 13px;
+        border-top: 1px solid var(--border);
+      }
+      .pagefoot .row-between {
+        flex-wrap: wrap;
+        gap: var(--gap-md);
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 11px 20px;
+        min-height: 44px;
+        border-radius: 999px;
+        border: 1px solid transparent;
+        font-size: 15px;
+        font-weight: 500;
+        letter-spacing: 0.02em;
+        transition:
+          transform 0.05s ease,
+          background 0.15s ease,
+          border-color 0.15s ease,
+          color 0.15s ease;
+      }
+      .btn:active {
+        transform: translateY(1px);
+      }
+      .btn-primary {
+        background: var(--accent);
+        color: var(--on-accent);
+        border-color: var(--accent);
+      }
+      .btn-primary:hover {
+        background: color-mix(in oklch, var(--accent) 88%, black);
+        color: var(--on-accent);
+      }
+      .btn-secondary {
+        background: transparent;
+        color: var(--fg);
+        border-color: var(--border);
+      }
+      .btn-secondary:hover {
+        border-color: var(--fg);
+        background: var(--fg-soft);
+      }
+      .btn-ghost {
+        background: transparent;
+        color: var(--fg);
+        border-color: transparent;
+        padding-inline: 8px;
+        border-radius: var(--radius);
+      }
+      .btn-ghost:hover {
+        color: var(--fg);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+      .btn-arrow::after {
+        content: "→";
+        transition: transform 0.15s ease;
+      }
+      .btn-arrow:hover::after {
+        transform: translateX(2px);
+      }
+
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 12px;
+        background: var(--accent-soft);
+        color: var(--accent-deep);
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        font-family: var(--font-mono);
+        font-size: 11px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        font-weight: 500;
+      }
+      .pill-muted {
+        background: var(--muted-surface);
+        color: var(--muted);
+        border-color: var(--border);
+      }
+
+      .ph-img {
+        background: var(--muted-surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        aspect-ratio: 16 / 10;
+        display: grid;
+        place-items: center;
+        color: var(--fg);
+        font-family: var(--font-mono);
+        font-size: 12px;
+        letter-spacing: 0.04em;
+        text-align: center;
+        padding: 24px;
+        opacity: 0.85;
+      }
+      .content-img {
+        display: block;
+        max-width: 100%;
+        max-height: min(70vh, 720px);
+        width: auto;
+        height: auto;
+        object-fit: contain;
+        justify-self: center;
+        border-radius: var(--radius-lg);
+      }
+      .media-frame {
+        margin: 0;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+        background: var(--surface);
+      }
+      .media-frame img {
+        display: block;
+        width: 100%;
+        height: auto;
+        border-radius: 0;
+        max-height: none;
+      }
+      .media-frame.cover {
+        aspect-ratio: 1600 / 1067;
+      }
+      .media-frame.cover img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      /* ── Hero (cinematic) ─────────────────────────────────────────── */
+      .hero-cinematic {
+        position: relative;
+        min-height: 100svh;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        color: oklch(0.98 0 0);
+        background: oklch(0.18 0.02 200);
+      }
+      .hero-bg {
+        position: absolute;
+        inset: 0;
+        transform: scale(1.12);
+        animation: hero-zoom 2.8s cubic-bezier(0.25, 0.1, 0.25, 1) forwards;
+      }
+      .hero-bg img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center;
+        max-height: none;
+        border-radius: 0;
+      }
+      .hero-veil {
+        position: absolute;
+        inset: 0;
+        background:
+          linear-gradient(
+            180deg,
+            oklch(0.12 0.02 200 / 0.55) 0%,
+            oklch(0.12 0.02 200 / 0.35) 40%,
+            oklch(0.1 0.02 200 / 0.72) 100%
+          ),
+          linear-gradient(
+            90deg,
+            oklch(0.1 0.02 200 / 0.55) 0%,
+            oklch(0.1 0.02 200 / 0.15) 55%,
+            transparent 100%
+          );
+        pointer-events: none;
+      }
+      .hero-noise {
+        position: absolute;
+        inset: 0;
+        opacity: 0.035;
+        mix-blend-mode: overlay;
+        pointer-events: none;
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        background-size: 128px 128px;
+      }
+      .hero-shell {
+        position: relative;
+        z-index: 1;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        padding: calc(72px + env(safe-area-inset-top, 0px))
+          clamp(24px, 4vw, 64px) clamp(28px, 4vw, 40px);
+        max-width: 1280px;
+        width: 100%;
+        margin-inline: auto;
+        min-height: 100svh;
+        box-sizing: border-box;
+      }
+      .hero-main {
+        max-width: 38rem;
+        padding-bottom: clamp(48px, 8vh, 96px);
+        animation: hero-rise 0.9s cubic-bezier(0.33, 1, 0.68, 1) 0.35s both;
+      }
+      .hero-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: clamp(28px, 4vw, 40px);
+        padding: 8px 16px;
+        border-radius: 999px;
+        border: 1px solid color-mix(in oklch, white 28%, transparent);
+        background: color-mix(in oklch, white 8%, transparent);
+        backdrop-filter: blur(8px);
+        font-size: 13px;
+        font-weight: 500;
+        letter-spacing: 0.02em;
+        color: color-mix(in oklch, white 92%, transparent);
+      }
+      .hero-cinematic h1 {
+        font-size: clamp(40px, 6.8vw, 68px);
+        line-height: 1.05;
+        letter-spacing: -0.03em;
+        font-weight: 600;
+        margin: 0 0 clamp(20px, 3vw, 28px);
+        color: oklch(0.99 0 0);
+      }
+      .hero-cinematic h1 .line {
+        display: block;
+        overflow: hidden;
+      }
+      .hero-cinematic h1 .word {
+        display: inline-block;
+        margin-right: 0.28em;
+        animation: hero-word 0.8s cubic-bezier(0.33, 1, 0.68, 1) both;
+      }
+      .hero-cinematic h1 .line:nth-child(1) .word:nth-child(1) {
+        animation-delay: 0.55s;
+      }
+      .hero-cinematic h1 .line:nth-child(1) .word:nth-child(2) {
+        animation-delay: 0.65s;
+      }
+      .hero-cinematic h1 .line:nth-child(1) .word:nth-child(3) {
+        animation-delay: 0.75s;
+      }
+      .hero-cinematic h1 .line:nth-child(2) .word:nth-child(1) {
+        animation-delay: 0.9s;
+      }
+      .hero-cinematic h1 .line:nth-child(2) .word:nth-child(2) {
+        animation-delay: 1s;
+      }
+      .hero-cinematic h1 .line:nth-child(2) .word:nth-child(3) {
+        animation-delay: 1.1s;
+      }
+      .hero-cinematic h1 .line:nth-child(2) .word:nth-child(4) {
+        animation-delay: 1.2s;
+      }
+      .hero-rule {
+        height: 1px;
+        max-width: 18rem;
+        margin-bottom: clamp(20px, 3vw, 28px);
+        background: linear-gradient(
+          90deg,
+          color-mix(in oklch, white 50%, transparent),
+          color-mix(in oklch, white 12%, transparent),
+          transparent
+        );
+        transform-origin: left center;
+        animation: hero-rule 1.1s cubic-bezier(0.33, 1, 0.68, 1) 1.2s both;
+      }
+      .hero-desc {
+        margin: 0 0 clamp(32px, 4vw, 44px);
+        max-width: 46ch;
+        font-size: clamp(15px, 1.4vw, 17px);
+        line-height: 1.6;
+        color: color-mix(in oklch, white 82%, transparent);
+        animation: hero-rise 0.9s ease-out 1.35s both;
+      }
+      .hero-cta {
+        display: inline-flex;
+        align-items: center;
+        gap: 20px;
+        flex-wrap: wrap;
+        animation: hero-rise 0.8s ease-out 1.5s both;
+      }
+      .btn-hero-primary {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 48px;
+        padding: 12px 28px;
+        border-radius: 999px;
+        background: var(--accent);
+        color: var(--on-accent);
+        border: 1px solid var(--accent);
+        font-size: 15px;
+        font-weight: 500;
+        letter-spacing: 0.02em;
+        transition:
+          background 0.15s ease,
+          transform 0.05s ease,
+          box-shadow 0.2s ease;
+      }
+      .btn-hero-primary:hover {
+        background: color-mix(in oklch, var(--accent) 88%, black);
+        color: var(--on-accent);
+        box-shadow: 0 8px 28px
+          color-mix(in oklch, var(--accent) 35%, transparent);
+      }
+      .btn-hero-primary:active {
+        transform: translateY(1px);
+      }
+      .btn-hero-secondary {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: color-mix(in oklch, white 90%, transparent);
+        font-size: 15px;
+        font-weight: 500;
+        letter-spacing: 0.02em;
+        min-height: 44px;
+        transition: color 0.15s ease;
+      }
+      .btn-hero-secondary:hover {
+        color: oklch(1 0 0);
+      }
+      .btn-hero-secondary svg {
+        width: 16px;
+        height: 16px;
+        transition: transform 0.15s ease;
+      }
+      .btn-hero-secondary:hover svg {
+        transform: translateX(3px);
+      }
+      .hero-bottom {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: var(--gap-lg);
+        flex-wrap: wrap;
+        padding-top: 8px;
+        border-top: 1px solid color-mix(in oklch, white 14%, transparent);
+        animation: hero-fade 1s ease 1.9s both;
+      }
+      .hero-tagline {
+        margin: 0;
+        max-width: 40ch;
+        font-size: 14px;
+        line-height: 1.55;
+        color: color-mix(in oklch, white 78%, transparent);
+        white-space: pre-line;
+      }
+      .hero-scroll {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        flex-shrink: 0;
+        font-size: 14px;
+        color: color-mix(in oklch, white 78%, transparent);
+        transition: color 0.2s ease;
+      }
+      .hero-scroll:hover {
+        color: oklch(1 0 0);
+      }
+      .hero-scroll-line {
+        display: block;
+        width: 32px;
+        height: 1px;
+        background: color-mix(in oklch, white 35%, transparent);
+        transition:
+          width 0.25s ease,
+          background 0.25s ease;
+      }
+      .hero-scroll:hover .hero-scroll-line {
+        width: 48px;
+        background: color-mix(in oklch, white 65%, transparent);
+      }
+      .hero-scroll-chevron {
+        display: inline-flex;
+        animation: hero-bob 1.8s ease-in-out infinite;
+      }
+      .hero-scroll-chevron svg {
+        width: 16px;
+        height: 16px;
+      }
+      .hero-corner {
+        position: absolute;
+        width: 44px;
+        height: 44px;
+        pointer-events: none;
+        z-index: 2;
+        opacity: 0;
+        animation: hero-fade 0.8s ease 2.3s forwards;
+      }
+      .hero-corner--tr {
+        top: clamp(88px, 12vh, 120px);
+        right: clamp(24px, 4vw, 64px);
+        border-top: 1px solid color-mix(in oklch, white 45%, transparent);
+        border-right: 1px solid color-mix(in oklch, white 45%, transparent);
+      }
+      .hero-corner--bl {
+        bottom: clamp(28px, 4vw, 40px);
+        left: clamp(24px, 4vw, 64px);
+        border-bottom: 1px solid color-mix(in oklch, white 45%, transparent);
+        border-left: 1px solid color-mix(in oklch, white 45%, transparent);
+      }
+      @media (max-width: 720px) {
+        .hero-corner {
+          display: none;
+        }
+        .hero-scroll-line {
+          display: none;
+        }
+      }
+      @keyframes hero-zoom {
+        from {
+          transform: scale(1.12);
+        }
+        to {
+          transform: scale(1);
+        }
+      }
+      @keyframes hero-word {
+        from {
+          transform: translateY(110%);
+          opacity: 0;
+        }
+        to {
+          transform: translateY(0);
+          opacity: 1;
+        }
+      }
+      @keyframes hero-rule {
+        from {
+          transform: scaleX(0);
+        }
+        to {
+          transform: scaleX(1);
+        }
+      }
+      @keyframes hero-rise {
+        from {
+          opacity: 0;
+          transform: translateY(24px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      @keyframes hero-fade {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+      @keyframes hero-bob {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(5px);
+        }
+      }
+
+      /* ── Problems · integrations-3 ────────────────────────────────── */
+      .problem-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: var(--gap-md);
+      }
+      @media (max-width: 920px) {
+        .problem-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+      .problem-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 28px;
+        transition: border-color 0.15s ease;
+      }
+      .problem-card:hover {
+        border-color: color-mix(in oklch, var(--fg) 18%, var(--border));
+      }
+      .problem-icon {
+        width: 44px;
+        height: 44px;
+        display: grid;
+        place-items: center;
+        border-radius: var(--radius);
+        background: var(--muted-surface);
+        border: 1px solid var(--border);
+        color: var(--fg);
+        margin-bottom: 18px;
+      }
+      .problem-icon svg {
+        width: 22px;
+        height: 22px;
+      }
+      .problem-card h3 {
+        font-size: 18px;
+        margin-bottom: 8px;
+      }
+      .problem-card p {
+        margin: 0;
+        color: color-mix(in oklch, var(--fg) 62%, var(--muted));
+        font-size: 15px;
+        max-width: 42ch;
+      }
+
+      /* ── Features bento · feature-1 ───────────────────────────────── */
+      .feature-bento {
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
+        gap: var(--gap-md);
+      }
+      .bento-card {
+        grid-column: span 2;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 28px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        min-height: 220px;
+      }
+      .bento-card.wide {
+        grid-column: span 3;
+      }
+      .bento-card.featured {
+        grid-column: span 4;
+        background: color-mix(in oklch, var(--fg) 92%, var(--accent));
+        color: oklch(0.98 0 0);
+        border-color: transparent;
+      }
+      .bento-card.featured p {
+        color: color-mix(in oklch, white 72%, transparent);
+      }
+      .bento-card.featured .bento-chip {
+        background: color-mix(in oklch, white 12%, transparent);
+        color: oklch(0.98 0 0);
+        border-color: color-mix(in oklch, white 20%, transparent);
+      }
+      .bento-card.featured .bento-icon {
+        background: color-mix(in oklch, white 10%, transparent);
+        border-color: color-mix(in oklch, white 16%, transparent);
+        color: oklch(0.98 0 0);
+      }
+      .bento-icon {
+        width: 40px;
+        height: 40px;
+        display: grid;
+        place-items: center;
+        border-radius: var(--radius);
+        background: var(--muted-surface);
+        border: 1px solid var(--border);
+        color: var(--fg);
+      }
+      .bento-icon svg {
+        width: 20px;
+        height: 20px;
+      }
+      .bento-card h3 {
+        font-size: 18px;
+      }
+      .bento-card p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 15px;
+        flex: 1;
+      }
+      .bento-chip {
+        align-self: flex-start;
+        margin-top: auto;
+        display: inline-flex;
+        padding: 5px 10px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: var(--bg);
+        font-family: var(--font-mono);
+        font-size: 11px;
+        letter-spacing: 0.04em;
+        color: var(--muted);
+      }
+      @media (max-width: 920px) {
+        .feature-bento {
+          grid-template-columns: 1fr;
+        }
+        .bento-card,
+        .bento-card.wide,
+        .bento-card.featured {
+          grid-column: span 1;
+        }
+      }
+
+      /* ── Product UI showcase · feature-3 ──────────────────────────── */
+      .showcase-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: clamp(32px, 5vw, 64px);
+        align-items: center;
+        padding-block: clamp(32px, 5vw, 56px);
+      }
+      .showcase-row + .showcase-row {
+        border-top: 1px solid var(--border);
+        margin-top: 8px;
+        padding-top: clamp(40px, 6vw, 64px);
+      }
+      .showcase-row.reverse .showcase-copy {
+        order: 2;
+      }
+      .showcase-row.reverse .showcase-visual {
+        order: 1;
+      }
+      .showcase-copy h3 {
+        font-size: clamp(24px, 3vw, 32px);
+        letter-spacing: -0.02em;
+        margin-bottom: 12px;
+      }
+      .showcase-copy .lead {
+        font-size: 16px;
+        margin-bottom: 24px;
+      }
+      .showcase-list {
+        list-style: none;
+        margin: 0 0 28px;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .showcase-list li {
+        display: grid;
+        grid-template-columns: 22px 1fr;
+        gap: 12px;
+        align-items: start;
+        font-size: 15px;
+        color: var(--fg);
+      }
+      .showcase-list li svg {
+        width: 18px;
+        height: 18px;
+        margin-top: 2px;
+        color: var(--accent-deep);
+      }
+      .ui-placeholder {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+      }
+      .ui-placeholder-chrome {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 12px 16px;
+        border-bottom: 1px solid var(--border);
+        background: var(--muted-surface);
+      }
+      .ui-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--border);
+      }
+      .ui-placeholder-chrome .meta {
+        margin-left: 4px;
+      }
+      .ui-placeholder .ph-img {
+        border: 0;
+        border-radius: 0;
+        aspect-ratio: 16 / 11;
+        min-height: 220px;
+      }
+      @media (max-width: 920px) {
+        .showcase-row,
+        .showcase-row.reverse {
+          grid-template-columns: 1fr;
+        }
+        .showcase-row.reverse .showcase-copy,
+        .showcase-row.reverse .showcase-visual {
+          order: unset;
+        }
+      }
+
+      /* ── Real app screenshots ─────────────────────────────────────── */
+      .ui-shot {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+      }
+      .ui-shot-chrome {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 14px;
+        border-bottom: 1px solid var(--border);
+        background: var(--muted-surface);
+      }
+      .ui-shot-chrome .meta {
+        margin-left: 4px;
+        font-size: 12px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .ui-shot-chrome .shot-open {
+        margin-left: auto;
+        font-family: var(--font-mono);
+        font-size: 11px;
+        letter-spacing: 0.04em;
+        color: var(--muted);
+        white-space: nowrap;
+      }
+      .shot-btn {
+        display: block;
+        width: 100%;
+        padding: 0;
+        border: 0;
+        background: var(--surface);
+        cursor: zoom-in;
+      }
+      .shot-btn img {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+      .shot-btn:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: -2px;
+      }
+      .ui-shot figcaption,
+      .gallery-card figcaption {
+        padding: 14px 16px 16px;
+      }
+      .ui-shot figcaption strong,
+      .gallery-card figcaption strong {
+        display: block;
+        font-size: 15px;
+        margin-bottom: 4px;
+      }
+      .ui-shot figcaption span,
+      .gallery-card figcaption span {
+        display: block;
+        font-size: 14px;
+        color: color-mix(in oklch, var(--fg) 62%, var(--muted));
+        line-height: 1.5;
+      }
+      .showcase-row {
+        grid-template-columns: 0.82fr 1.18fr;
+      }
+      @media (max-width: 920px) {
+        .showcase-row {
+          grid-template-columns: 1fr;
+        }
+      }
+      .gallery-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: var(--gap-lg);
+      }
+      .gallery-card {
+        margin: 0;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+      }
+      .gallery-card .shot-btn img {
+        aspect-ratio: 1850 / 957;
+        object-fit: cover;
+        object-position: top left;
+      }
+      @media (max-width: 920px) {
+        .gallery-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+      .role-tabs {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-bottom: var(--gap-lg);
+      }
+      .role-tab {
+        min-height: 44px;
+        padding: 10px 20px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--fg);
+        font-size: 14px;
+        font-weight: 500;
+        letter-spacing: 0.02em;
+        cursor: pointer;
+        transition:
+          background 0.15s ease,
+          color 0.15s ease,
+          border-color 0.15s ease;
+      }
+      .role-tab:hover {
+        border-color: var(--fg);
+      }
+      .role-tab[aria-selected="true"] {
+        background: var(--fg);
+        color: var(--surface);
+        border-color: var(--fg);
+      }
+      .role-tab:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 3px;
+      }
+      .role-panel[hidden] {
+        display: none;
+      }
+      .role-panel-grid {
+        display: grid;
+        grid-template-columns: 0.78fr 1.22fr;
+        gap: clamp(28px, 4vw, 48px);
+        align-items: center;
+      }
+      @media (max-width: 920px) {
+        .role-panel-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+      .shot-dialog {
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 0;
+        max-width: min(1180px, 94vw);
+        width: 94vw;
+        background: var(--surface);
+        color: var(--fg);
+      }
+      .shot-dialog::backdrop {
+        background: oklch(0.12 0.02 200 / 0.72);
+      }
+      .shot-dialog-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 14px 18px;
+        border-bottom: 1px solid var(--border);
+      }
+      .shot-dialog-head strong {
+        font-size: 16px;
+      }
+      .shot-dialog-close {
+        min-height: 40px;
+        padding: 8px 16px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--fg);
+        font-size: 14px;
+        font-weight: 500;
+        cursor: pointer;
+      }
+      .shot-dialog-close:hover {
+        border-color: var(--fg);
+      }
+      .shot-dialog img {
+        width: 100%;
+        height: auto;
+        max-height: 78vh;
+        object-fit: contain;
+        background: var(--surface);
+      }
+
+      /* ── What's different ─────────────────────────────────────────── */
+      .diff-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: var(--gap-lg);
+      }
+      .diff-card {
+        padding-top: 24px;
+        border-top: 1px solid var(--fg);
+      }
+      .diff-card .diff-label {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--muted);
+        margin: 0 0 12px;
+      }
+      .diff-card h3 {
+        font-size: 20px;
+        margin-bottom: 10px;
+      }
+      .diff-card p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 15px;
+      }
+      .diff-card .diff-solve {
+        margin-top: 14px;
+        color: var(--fg);
+        font-size: 15px;
+      }
+      @media (max-width: 920px) {
+        .diff-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      /* ── Pricing · pricing-3 ──────────────────────────────────────── */
+      .pricing-header {
+        text-align: center;
+        max-width: 48ch;
+        margin: 0 auto var(--gap-xl);
+      }
+      .pricing-header .lead {
+        margin: 16px auto 0;
+      }
+      .pricing-enterprise-band {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--gap-lg);
+        padding: 28px 32px;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        background: var(--muted-surface);
+        margin-bottom: var(--gap-lg);
+      }
+      .pricing-enterprise-band h3 {
+        font-size: 22px;
+        margin-bottom: 6px;
+      }
+      .pricing-enterprise-band p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 15px;
+        max-width: 48ch;
+      }
+      .pricing-plans {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: var(--gap-lg);
+        align-items: stretch;
+      }
+      @media (max-width: 920px) {
+        .pricing-plans {
+          grid-template-columns: 1fr;
+        }
+      }
+      .plan-card {
+        position: relative;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: clamp(28px, 3vw, 40px);
+        display: flex;
+        flex-direction: column;
+        gap: var(--gap-md);
+        min-height: 100%;
+        transition:
+          border-color 0.2s ease,
+          box-shadow 0.2s ease;
+      }
+      .plan-card.is-featured {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 1px
+          color-mix(in oklch, var(--accent) 25%, transparent);
+      }
+      .plan-popular {
+        position: absolute;
+        top: -12px;
+        right: 28px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 12px;
+        border-radius: 999px;
+        background: var(--fg);
+        color: var(--surface);
+        font-family: var(--font-mono);
+        font-size: 11px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+      .plan-name {
+        display: inline-flex;
+        padding: 5px 12px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: var(--muted-surface);
+        font-size: 12px;
+        font-weight: 500;
+        letter-spacing: 0.02em;
+        color: var(--muted);
+        width: fit-content;
+      }
+      .plan-price {
+        font-family: var(--font-display);
+        font-size: clamp(28px, 3vw, 36px);
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        margin: 0;
+        line-height: 1.15;
+      }
+      .plan-price-note {
+        margin: 0;
+        color: var(--muted);
+        font-size: 14px;
+      }
+      .plan-card ul {
+        margin: 8px 0 0;
+        padding: 0;
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .plan-card li {
+        display: grid;
+        grid-template-columns: 20px 1fr;
+        gap: 10px;
+        align-items: start;
+        color: var(--muted);
+        font-size: 15px;
+      }
+      .plan-card li svg {
+        width: 18px;
+        height: 18px;
+        margin-top: 2px;
+        color: var(--fg);
+      }
+      .plan-card .plan-cta {
+        margin-top: auto;
+        padding-top: var(--gap-md);
+      }
+      .plan-card .plan-cta .btn {
+        width: 100%;
+      }
+      .pricing-foot {
+        margin-top: var(--gap-xl);
+        text-align: center;
+        color: var(--muted);
+        font-size: 14px;
+      }
+      .equip-strip {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 20px;
+        justify-content: center;
+      }
+      .equip-chip {
+        font-family: var(--font-mono);
+        font-size: 12px;
+        letter-spacing: 0.04em;
+        padding: 8px 12px;
+        border: 1px solid color-mix(in oklch, white 22%, transparent);
+        border-radius: 999px;
+        color: color-mix(in oklch, white 82%, transparent);
+        background: color-mix(in oklch, white 6%, transparent);
+      }
+      .score-strip {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: var(--gap-lg);
+      }
+      .score-chip {
+        font-family: var(--font-mono);
+        font-size: 12px;
+        letter-spacing: 0.04em;
+        padding: 8px 12px;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        background: var(--surface);
+        color: var(--muted);
+      }
+      .score-chip strong {
+        color: var(--fg);
+        font-weight: 600;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+        .btn,
+        .btn-arrow::after,
+        .btn-hero-primary,
+        .btn-hero-secondary,
+        .topnav,
+        .topnav .logo,
+        .topnav nav a,
+        .topnav .nav-cta,
+        .problem-card,
+        .plan-card {
+          transition: none;
+        }
+        .hero-bg,
+        .hero-main,
+        .hero-cinematic h1 .word,
+        .hero-rule,
+        .hero-desc,
+        .hero-cta,
+        .hero-bottom,
+        .hero-corner,
+        .hero-scroll-chevron {
+          animation: none !important;
+          opacity: 1;
+          transform: none;
+        }
+        .hero-bg {
+          transform: scale(1);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topnav" data-od-id="topnav" id="topnav">
+      <div class="topnav-inner">
+        <a class="logo" href="#hero" data-od-id="logo">ConMon</a>
+        <nav aria-label="Primary">
+          <a href="#problems">Problems</a>
+          <a href="#features">Features</a>
+          <a href="#product-ui">In the App</a>
+          <a href="#roles">Roles</a>
+          <a href="#whats-different">What's Different</a>
+          <a href="#pricing">Pricing</a>
+        </nav>
+        <a class="nav-cta" href="#cta-strip" data-od-id="nav-contact"
+          >Contact Sales</a
+        >
+      </div>
+    </header>
+
+    <main id="content">
+      <!-- Hero -->
+      <section
+        class="hero-cinematic"
+        data-od-id="hero"
+        id="hero"
+        aria-label="Introduction"
+      >
+        <div class="hero-bg" aria-hidden="true">
+          <img
+            src="assets/images/conmon-hero-plant.jpg"
+            alt=""
+            width="1600"
+            height="1067"
+            loading="eager"
+            decoding="async"
+            fetchpriority="high"
+          />
+        </div>
+        <div class="hero-veil" aria-hidden="true"></div>
+        <div class="hero-noise" aria-hidden="true"></div>
+        <div class="hero-corner hero-corner--tr" aria-hidden="true"></div>
+        <div class="hero-corner hero-corner--bl" aria-hidden="true"></div>
+
+        <div class="hero-shell">
+          <div class="hero-main">
+            <div class="hero-badge" data-od-id="hero-badge">
+              Equipment condition monitoring
+            </div>
+            <h1 data-od-id="hero-heading">
+              <span class="line">
+                <span class="word">Log</span><span class="word">condition</span
+                ><span class="word">on</span>
+              </span>
+              <span class="line">
+                <span class="word">the</span><span class="word">equipment</span
+                ><span class="word">that</span><span class="word">runs</span
+                ><span class="word">the</span><span class="word">plant.</span>
+              </span>
+            </h1>
+            <div class="hero-rule" aria-hidden="true"></div>
+            <p class="hero-desc" data-od-id="hero-desc">
+              ConMon is the offline-first application for logging monitoring
+              information on flotation cells, valves, pumps, conveyor belts, and
+              the rest of your critical plant equipment, with photo-backed
+              scores crews can trust.
+            </p>
+            <div class="hero-cta">
+              <a
+                class="btn-hero-primary"
+                href="#cta-strip"
+                data-od-id="hero-cta"
+                >Talk to Sales</a
+              >
+              <a
+                class="btn-hero-secondary"
+                href="#features"
+                data-od-id="hero-secondary"
+              >
+                Explore Features
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.75"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M5 12h14" />
+                  <path d="m13 6 6 6-6 6" />
+                </svg>
+              </a>
+            </div>
+            <div
+              class="equip-strip"
+              aria-label="Monitored equipment types"
+              data-od-id="hero-equipment"
+            >
+              <span class="equip-chip">Flotation Cells</span>
+              <span class="equip-chip">Valves</span>
+              <span class="equip-chip">Pumps</span>
+              <span class="equip-chip">Conveyor Belts</span>
+            </div>
+          </div>
+
+          <div class="hero-bottom" data-od-id="hero-bottom">
+            <p class="hero-tagline">
+              From tablet rounds to manager review. Evidence stays with every
+              condition score.
+            </p>
+            <a class="hero-scroll" href="#problems" data-od-id="hero-scroll">
+              <span class="hero-scroll-line" aria-hidden="true"></span>
+              Scroll to Discover
+              <span class="hero-scroll-chevron" aria-hidden="true">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.75"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M12 5v14" />
+                  <path d="m19 12-7 7-7-7" />
+                </svg>
+              </span>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- Problems · integrations-3 -->
+      <section
+        class="section section-muted"
+        data-od-id="problems"
+        id="problems"
+      >
+        <div class="container">
+          <div class="section-intro centered">
+            <h2>Problems plant rounds still hit every shift</h2>
+            <p class="lead">
+              Paper, shared logins, and disconnected tools leave condition data
+              incomplete when flotation cells, valves, pumps, and belts need
+              attention.
+            </p>
+          </div>
+          <div class="problem-grid">
+            <article class="problem-card" data-od-id="problem-offline">
+              <div class="problem-icon" aria-hidden="true">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                >
+                  <path d="M5 12.5a7 7 0 0 1 14 0" />
+                  <path d="M8.5 15a3.5 3.5 0 0 1 7 0" />
+                  <circle cx="12" cy="18" r="1" />
+                  <path d="m3 3 18 18" />
+                </svg>
+              </div>
+              <h3>No Network on the Floor</h3>
+              <p>
+                Inspections stall when plant Wi‑Fi drops. Condition logs never
+                leave the clipboard.
+              </p>
+            </article>
+            <article class="problem-card" data-od-id="problem-evidence">
+              <div class="problem-icon" aria-hidden="true">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                >
+                  <rect x="3" y="5" width="18" height="14" rx="2" />
+                  <circle cx="12" cy="12" r="3" />
+                  <path d="M8 5V3h8v2" />
+                </svg>
+              </div>
+              <h3>Scores Without Evidence</h3>
+              <p>
+                Low condition scores without damage photos leave managers
+                guessing on valves, pumps, and cells.
+              </p>
+            </article>
+            <article class="problem-card" data-od-id="problem-hierarchy">
+              <div class="problem-icon" aria-hidden="true">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                >
+                  <rect x="3" y="3" width="7" height="7" rx="1" />
+                  <rect x="14" y="3" width="7" height="7" rx="1" />
+                  <rect x="8.5" y="14" width="7" height="7" rx="1" />
+                  <path d="M6.5 10v2.5H12" />
+                  <path d="M17.5 10v2.5H12" />
+                </svg>
+              </div>
+              <h3>Assets Blur Across Sheets</h3>
+              <p>
+                Flotation cells, sections, and sites blur across clipboards. The
+                wrong belt or pump gets the note.
+              </p>
+            </article>
+            <article class="problem-card" data-od-id="problem-roles">
+              <div class="problem-icon" aria-hidden="true">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                >
+                  <circle cx="9" cy="8" r="3" />
+                  <circle cx="16" cy="9" r="2.5" />
+                  <path d="M3 19c0-2.8 2.7-5 6-5s6 2.2 6 5" />
+                  <path d="M14 19c0-1.8 1.6-3.3 3.5-3.5" />
+                </svg>
+              </div>
+              <h3>Shared Logins Leak Accountability</h3>
+              <p>
+                Everyone uses one account, so who logged a conveyor belt score
+                becomes impossible to prove.
+              </p>
+            </article>
+            <article class="problem-card" data-od-id="problem-visibility">
+              <div class="problem-icon" aria-hidden="true">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                >
+                  <path d="M4 19V5" />
+                  <path d="M4 19h16" />
+                  <path d="M8 15v4" />
+                  <path d="M12 11v8" />
+                  <path d="M16 7v12" />
+                </svg>
+              </div>
+              <h3>Managers Cannot See Degradation</h3>
+              <p>
+                Without a live view of latest scores, degrading pumps and cells
+                stay hidden until a breakdown.
+              </p>
+            </article>
+            <article class="problem-card" data-od-id="problem-spares">
+              <div class="problem-icon" aria-hidden="true">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                >
+                  <path d="M3 7h18v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z" />
+                  <path d="M3 7l2-3h14l2 3" />
+                  <path d="M10 12h4" />
+                </svg>
+              </div>
+              <h3>Spare Status Unknown Mid-Incident</h3>
+              <p>
+                When a cell or valve fails, fitters waste time discovering
+                whether the spare is on site or on order.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Features · feature-1 bento -->
+      <section class="section" data-od-id="features" id="features">
+        <div class="container">
+          <div class="section-intro">
+            <h2>Everything required to log equipment condition</h2>
+            <p class="lead">
+              ConMon captures monitoring information on flotation cells, valves,
+              pumps, and conveyor belts: offline on tablet, evidence-backed, and
+              ready for manager review.
+            </p>
+          </div>
+          <div class="feature-bento" data-od-id="feature-bento">
+            <article class="bento-card" data-od-id="feat-offline">
+              <div class="bento-icon" aria-hidden="true">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                >
+                  <rect x="6" y="3" width="12" height="18" rx="2" />
+                  <path d="M10 17h4" />
+                </svg>
+              </div>
+              <h3>Offline Inspection Capture</h3>
+              <p>
+                Artisans complete condition rounds on tablet without waiting on
+                plant Wi‑Fi. Drafts auto-save until sync returns.
+              </p>
+              <span class="bento-chip">PowerSync drafts</span>
+            </article>
+            <article class="bento-card" data-od-id="feat-scores">
+              <div class="bento-icon" aria-hidden="true">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                >
+                  <path d="M4 19V5" />
+                  <path d="M4 19h16" />
+                  <path d="M8 15v4" />
+                  <path d="M12 11v8" />
+                  <path d="M16 7v12" />
+                </svg>
+              </div>
+              <h3>1–5 Condition Legend</h3>
+              <p>
+                Shared scoring language across equipment components, with photo
+                gates when scores demand evidence.
+              </p>
+              <span class="bento-chip">Photo on ≤2</span>
+            </article>
+            <article class="bento-card" data-od-id="feat-hierarchy">
+              <div class="bento-icon" aria-hidden="true">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                >
+                  <path d="M4 6h16M4 12h10M4 18h14" />
+                </svg>
+              </div>
+              <h3>Site → Section → Asset</h3>
+              <p>
+                Navigate plants the way crews work them: sites, sections, then
+                flotation cells, valves, pumps, and belts.
+              </p>
+              <span class="bento-chip">Searchable cards</span>
+            </article>
+            <article class="bento-card featured wide" data-od-id="feat-spares">
+              <div class="bento-icon" aria-hidden="true">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                >
+                  <path d="M3 7h18v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z" />
+                  <path d="M3 7l2-3h14l2 3" />
+                  <path d="M9 12h6M12 9v6" />
+                </svg>
+              </div>
+              <h3>Spares Inventory Alongside Condition</h3>
+              <p>
+                Log spare availability when a breakdown hits a cell, valve,
+                pump, or belt so fitters know what is on site before the repair
+                window closes. Spares stay linked to the incident and the asset.
+              </p>
+              <span class="bento-chip">On site · On order · Unavailable</span>
+            </article>
+            <article class="bento-card wide" data-od-id="feat-roles">
+              <div class="bento-icon" aria-hidden="true">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                >
+                  <circle cx="9" cy="8" r="3" />
+                  <circle cx="16" cy="9" r="2.5" />
+                  <path d="M3 19c0-2.8 2.7-5 6-5s6 2.2 6 5" />
+                  <path d="M14 19c0-1.8 1.6-3.3 3.5-3.5" />
+                </svg>
+              </div>
+              <h3>Role-Scoped Access</h3>
+              <p>
+                Artisan, Manager, and Admin roles with invite-based onboarding.
+                Assign work to site, section, or asset so crews only see their
+                round.
+              </p>
+              <span class="bento-chip">Artisan · Manager · Admin</span>
+            </article>
+            <article class="bento-card wide" data-od-id="feat-alerts">
+              <div class="bento-icon" aria-hidden="true">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                >
+                  <path
+                    d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"
+                  />
+                  <path d="M14 3v5h5" />
+                  <path d="M8 13h8M8 17h5" />
+                </svg>
+              </div>
+              <h3>Breakdowns, Exports &amp; Alerts</h3>
+              <p>
+                Incidents stay separate from routine monitoring. CSV and PDF
+                export paths, plus per-site notification settings for manager
+                follow-up.
+              </p>
+              <span class="bento-chip">CSV · PDF · Email</span>
+            </article>
+          </div>
+          <div
+            class="score-strip"
+            aria-label="Condition score legend"
+            data-od-id="score-legend"
+          >
+            <span class="score-chip"
+              ><strong class="num">1</strong> Severe · photo</span
+            >
+            <span class="score-chip"
+              ><strong class="num">2</strong> Defect · photo</span
+            >
+            <span class="score-chip"
+              ><strong class="num">3</strong> Monitor</span
+            >
+            <span class="score-chip"
+              ><strong class="num">4</strong> Adequate</span
+            >
+            <span class="score-chip"><strong class="num">5</strong> N/A</span>
+          </div>
+        </div>
+      </section>
+
+      <hr class="section-divider" />
+
+      <!-- Product UI · feature-3 -->
+      <section class="section" data-od-id="product-ui" id="product-ui">
+        <div class="container">
+          <div class="section-intro centered">
+            <h2>Tools inside the ConMon application</h2>
+            <p class="lead">
+              Real ConMon screens, as crews use them on site. Select any
+              screenshot to view it full size.
+            </p>
+          </div>
+
+          <div class="showcase-row" data-od-id="showcase-ai">
+            <div class="showcase-copy">
+              <h3>AI Analysis</h3>
+              <p class="lead">
+                Review condition patterns across flotation cells and related
+                equipment. Activate analysis and backfill controls from the
+                manager workspace.
+              </p>
+              <ul class="showcase-list">
+                <li>
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    aria-hidden="true"
+                  >
+                    <path d="M5 12l5 5L20 7" />
+                  </svg>
+                  <span>Surface degrading assets before a breakdown</span>
+                </li>
+                <li>
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    aria-hidden="true"
+                  >
+                    <path d="M5 12l5 5L20 7" />
+                  </svg>
+                  <span>Activate analysis per organization settings</span>
+                </li>
+                <li>
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    aria-hidden="true"
+                  >
+                    <path d="M5 12l5 5L20 7" />
+                  </svg>
+                  <span>Batch backfill when historical rounds need review</span>
+                </li>
+              </ul>
+              <a class="btn btn-ghost btn-arrow" href="#cta-strip"
+                >Ask about AI Analysis</a
+              >
+            </div>
+            <div class="showcase-visual">
+              <figure
+                class="ui-shot"
+                data-od-id="shot-ai-analysis"
+                style="margin: 0"
+              >
+                <div class="ui-shot-chrome">
+                  <span class="ui-dot" aria-hidden="true"></span
+                  ><span class="ui-dot" aria-hidden="true"></span
+                  ><span class="ui-dot" aria-hidden="true"></span
+                  ><span class="meta">AI Analysis</span
+                  ><span class="shot-open">Click to enlarge</span>
+                </div>
+                <button
+                  type="button"
+                  class="shot-btn"
+                  data-shot="ai-analysis.png"
+                  data-title="AI Analysis"
+                >
+                  <img
+                    src="ai-analysis.png"
+                    alt="ConMon AI Analysis screen asking about component wear trends for flotation cells, with suggested questions for critical rotors and disperser damage"
+                    width="1850"
+                    height="957"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </button>
+                <figcaption>
+                  <strong>AI Analysis</strong
+                  ><span
+                    >Ask about submitted inspections in plain language: wear
+                    trends, critical rotors, and damage patterns by
+                    section.</span
+                  >
+                </figcaption>
+              </figure>
+            </div>
+          </div>
+
+          <div class="showcase-row reverse" data-od-id="showcase-inspection">
+            <div class="showcase-copy">
+              <h3>Inspection Sheets</h3>
+              <p class="lead">
+                Log component condition on flotation cells and other monitored
+                assets with toggles, scores, and required damage photos.
+              </p>
+              <ul class="showcase-list">
+                <li>
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    aria-hidden="true"
+                  >
+                    <path d="M5 12l5 5L20 7" />
+                  </svg>
+                  <span>Tablet-first sheets for plant-floor rounds</span>
+                </li>
+                <li>
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    aria-hidden="true"
+                  >
+                    <path d="M5 12l5 5L20 7" />
+                  </svg>
+                  <span>Photo required when scores demand evidence</span>
+                </li>
+                <li>
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    aria-hidden="true"
+                  >
+                    <path d="M5 12l5 5L20 7" />
+                  </svg>
+                  <span
+                    >Offline drafts that sync when connectivity returns</span
+                  >
+                </li>
+              </ul>
+              <a class="btn btn-ghost btn-arrow" href="#cta-strip"
+                >Ask about Inspections</a
+              >
+            </div>
+            <div class="showcase-visual">
+              <figure
+                class="ui-shot"
+                data-od-id="shot-inspection-sheets"
+                style="margin: 0"
+              >
+                <div class="ui-shot-chrome">
+                  <span class="ui-dot" aria-hidden="true"></span
+                  ><span class="ui-dot" aria-hidden="true"></span
+                  ><span class="ui-dot" aria-hidden="true"></span
+                  ><span class="meta">Inspection Sheet</span
+                  ><span class="shot-open">Click to enlarge</span>
+                </div>
+                <button
+                  type="button"
+                  class="shot-btn"
+                  data-shot="inspection-sheets.png"
+                  data-title="Inspection Sheet"
+                >
+                  <img
+                    src="inspection-sheets.png"
+                    alt="ConMon inspection sheet scoring a disperser, hood, and rotor from 1 to 5, with a before photo required for a score of 2"
+                    width="1847"
+                    height="960"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </button>
+                <figcaption>
+                  <strong>Inspection Sheet</strong
+                  ><span
+                    >Score each component 1–5 or N/A. A score of 2 on the rotor
+                    requires a Before photo before the sheet can continue.</span
+                  >
+                </figcaption>
+              </figure>
+            </div>
+          </div>
+
+          <div class="showcase-row" data-od-id="showcase-scores">
+            <div class="showcase-copy">
+              <h3>Inspection Scores</h3>
+              <p class="lead">
+                Every submitted sheet lands as a scored record per cell, with
+                component evidence managers can audit.
+              </p>
+              <ul class="showcase-list">
+                <li>
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    aria-hidden="true"
+                  >
+                    <path d="M5 12l5 5L20 7" /></svg
+                  ><span
+                    >Score summary across disperser, hood, rotor, draft tube,
+                    and more</span
+                  >
+                </li>
+                <li>
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    aria-hidden="true"
+                  >
+                    <path d="M5 12l5 5L20 7" /></svg
+                  ><span
+                    >Legend from Severely Damaged to Not Applicable, on every
+                    record</span
+                  >
+                </li>
+                <li>
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    aria-hidden="true"
+                  >
+                    <path d="M5 12l5 5L20 7" /></svg
+                  ><span
+                    >Export the submitted inspection to PDF from the same
+                    screen</span
+                  >
+                </li>
+              </ul>
+              <a class="btn btn-ghost btn-arrow" href="#cta-strip"
+                >Ask about Inspection Scores</a
+              >
+            </div>
+            <div class="showcase-visual">
+              <figure
+                class="ui-shot"
+                data-od-id="shot-inspection-scores"
+                style="margin: 0"
+              >
+                <div class="ui-shot-chrome">
+                  <span class="ui-dot" aria-hidden="true"></span
+                  ><span class="ui-dot" aria-hidden="true"></span
+                  ><span class="ui-dot" aria-hidden="true"></span
+                  ><span class="meta">Inspection Scores · 438FT04</span
+                  ><span class="shot-open">Click to enlarge</span>
+                </div>
+                <button
+                  type="button"
+                  class="shot-btn"
+                  data-shot="inspection-scores.png"
+                  data-title="Inspection Scores"
+                >
+                  <img
+                    src="inspection-scores.png"
+                    alt="ConMon inspection scores for flotation cell 438FT04 showing component scores and evidence, submitted by the artisan"
+                    width="1851"
+                    height="957"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </button>
+                <figcaption>
+                  <strong>Inspection Scores</strong
+                  ><span
+                    >Submitted record for cell 438FT04 with per-component scores
+                    and evidence notes.</span
+                  >
+                </figcaption>
+              </figure>
+            </div>
+          </div>
+
+          <div class="showcase-row reverse" data-od-id="showcase-damage">
+            <div class="showcase-copy">
+              <h3>Damage Review</h3>
+              <p class="lead">
+                Before-and-after photos for components scored 1 or 2, so
+                critical damage is reviewed with evidence, not memory.
+              </p>
+              <ul class="showcase-list">
+                <li>
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    aria-hidden="true"
+                  >
+                    <path d="M5 12l5 5L20 7" /></svg
+                  ><span>Filter to all critical scores in one queue</span>
+                </li>
+                <li>
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    aria-hidden="true"
+                  >
+                    <path d="M5 12l5 5L20 7" /></svg
+                  ><span
+                    >Before and after photos side by side per component</span
+                  >
+                </li>
+                <li>
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    aria-hidden="true"
+                  >
+                    <path d="M5 12l5 5L20 7" /></svg
+                  ><span
+                    >Damage notes stay attached to the cell and component</span
+                  >
+                </li>
+              </ul>
+              <a class="btn btn-ghost btn-arrow" href="#cta-strip"
+                >Ask about Damage Review</a
+              >
+            </div>
+            <div class="showcase-visual">
+              <figure
+                class="ui-shot"
+                data-od-id="shot-damage-review"
+                style="margin: 0"
+              >
+                <div class="ui-shot-chrome">
+                  <span class="ui-dot" aria-hidden="true"></span
+                  ><span class="ui-dot" aria-hidden="true"></span
+                  ><span class="ui-dot" aria-hidden="true"></span
+                  ><span class="meta">Damage Review</span
+                  ><span class="shot-open">Click to enlarge</span>
+                </div>
+                <button
+                  type="button"
+                  class="shot-btn"
+                  data-shot="damage-review.png"
+                  data-title="Damage Review"
+                >
+                  <img
+                    src="damage-review.png"
+                    alt="ConMon damage review showing before and after photos of a severely damaged draft tube scored 1"
+                    width="1847"
+                    height="960"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </button>
+                <figcaption>
+                  <strong>Damage Review</strong
+                  ><span
+                    >Severely damaged draft tubes with before-and-after evidence
+                    for manager sign-off.</span
+                  >
+                </figcaption>
+              </figure>
+            </div>
+          </div>
+
+          <div class="showcase-row" data-od-id="showcase-site">
+            <div class="showcase-copy">
+              <h3>Site Dashboard</h3>
+              <p class="lead">
+                Plant health at a glance for a whole site: which cells are
+                critical, and whether the shift finished its rounds.
+              </p>
+              <ul class="showcase-list">
+                <li>
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    aria-hidden="true"
+                  >
+                    <path d="M5 12l5 5L20 7" /></svg
+                  ><span
+                    >Plant Health, Critical Alerts, and Shift Completion in one
+                    view</span
+                  >
+                </li>
+                <li>
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    aria-hidden="true"
+                  >
+                    <path d="M5 12l5 5L20 7" /></svg
+                  ><span>Colour-coded cells by section, worst score first</span>
+                </li>
+                <li>
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    aria-hidden="true"
+                  >
+                    <path d="M5 12l5 5L20 7" /></svg
+                  ><span>Jump straight to Reports or Damage Review</span>
+                </li>
+              </ul>
+              <a class="btn btn-ghost btn-arrow" href="#cta-strip"
+                >Ask about the Site Dashboard</a
+              >
+            </div>
+            <div class="showcase-visual">
+              <figure
+                class="ui-shot"
+                data-od-id="shot-site-dashboard"
+                style="margin: 0"
+              >
+                <div class="ui-shot-chrome">
+                  <span class="ui-dot" aria-hidden="true"></span
+                  ><span class="ui-dot" aria-hidden="true"></span
+                  ><span class="ui-dot" aria-hidden="true"></span
+                  ><span class="meta">Site Dashboard · Valterra Platinum</span
+                  ><span class="shot-open">Click to enlarge</span>
+                </div>
+                <button
+                  type="button"
+                  class="shot-btn"
+                  data-shot="site-dashboard.png"
+                  data-title="Site Dashboard"
+                >
+                  <img
+                    src="site-dashboard.png"
+                    alt="ConMon site dashboard for Valterra Platinum showing plant health, critical alerts, shift completion, and colour-coded flotation cells by section"
+                    width="1850"
+                    height="957"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </button>
+                <figcaption>
+                  <strong>Site Dashboard</strong
+                  ><span
+                    >Plant health and critical cells for Valterra Platinum, by
+                    A, B, and C Section.</span
+                  >
+                </figcaption>
+              </figure>
+            </div>
+          </div>
+
+          <div class="showcase-row reverse" data-od-id="showcase-reports">
+            <div class="showcase-copy">
+              <h3>Reports &amp; Exports</h3>
+              <p class="lead">
+                Turn submitted inspections into section condition counts and
+                component wear, then export for planning.
+              </p>
+              <ul class="showcase-list">
+                <li>
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    aria-hidden="true"
+                  >
+                    <path d="M5 12l5 5L20 7" /></svg
+                  ><span>Condition counts by section with grand totals</span>
+                </li>
+                <li>
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    aria-hidden="true"
+                  >
+                    <path d="M5 12l5 5L20 7" /></svg
+                  ><span>Component wear breakdown across the circuit</span>
+                </li>
+                <li>
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    aria-hidden="true"
+                  >
+                    <path d="M5 12l5 5L20 7" /></svg
+                  ><span>Export to CSV, Excel, or PDF</span>
+                </li>
+              </ul>
+              <a class="btn btn-ghost btn-arrow" href="#cta-strip"
+                >Ask about Reports</a
+              >
+            </div>
+            <div class="showcase-visual">
+              <figure
+                class="ui-shot"
+                data-od-id="shot-reports"
+                style="margin: 0"
+              >
+                <div class="ui-shot-chrome">
+                  <span class="ui-dot" aria-hidden="true"></span
+                  ><span class="ui-dot" aria-hidden="true"></span
+                  ><span class="ui-dot" aria-hidden="true"></span
+                  ><span class="meta">Reports &amp; Exports</span
+                  ><span class="shot-open">Click to enlarge</span>
+                </div>
+                <button
+                  type="button"
+                  class="shot-btn"
+                  data-shot="reports-and-exports.png"
+                  data-title="Reports &amp; Exports"
+                >
+                  <img
+                    src="reports-and-exports.png"
+                    alt="ConMon reports and exports screen with section condition counts, component wear chart, and CSV, Excel, and PDF export buttons"
+                    width="1847"
+                    height="942"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </button>
+                <figcaption>
+                  <strong>Reports &amp; Exports</strong
+                  ><span
+                    >Section condition counts and component wear, exportable to
+                    CSV, Excel, or PDF.</span
+                  >
+                </figcaption>
+              </figure>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Roles & dashboards -->
+      <section class="section section-muted" data-od-id="roles" id="roles">
+        <div class="container">
+          <div class="section-intro">
+            <h2>One plant, three working views</h2>
+            <p class="lead">
+              Artisans log condition, managers review it, admins run the
+              platform. Switch roles to see the dashboard each person opens.
+            </p>
+          </div>
+          <div
+            class="role-tabs"
+            role="tablist"
+            aria-label="Dashboard by role"
+            data-od-id="role-tabs"
+          >
+            <button
+              type="button"
+              class="role-tab"
+              role="tab"
+              id="tab-manager"
+              aria-controls="panel-manager"
+              aria-selected="true"
+              data-role-tab="manager"
+            >
+              Manager
+            </button>
+            <button
+              type="button"
+              class="role-tab"
+              role="tab"
+              id="tab-artisan"
+              aria-controls="panel-artisan"
+              aria-selected="false"
+              tabindex="-1"
+              data-role-tab="artisan"
+            >
+              Artisan
+            </button>
+            <button
+              type="button"
+              class="role-tab"
+              role="tab"
+              id="tab-admin"
+              aria-controls="panel-admin"
+              aria-selected="false"
+              tabindex="-1"
+              data-role-tab="admin"
+            >
+              Admin
+            </button>
+          </div>
+
+          <div
+            class="role-panel"
+            role="tabpanel"
+            id="panel-manager"
+            aria-labelledby="tab-manager"
+            data-od-id="panel-manager"
+          >
+            <div class="role-panel-grid">
+              <div class="showcase-copy">
+                <h3>Manager Dashboard</h3>
+                <p class="lead">
+                  Full site navigation for review work: dashboards, shift
+                  assignments, flotation circuits, damage review, reports, and
+                  AI Analysis.
+                </p>
+                <ul class="showcase-list">
+                  <li>
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      aria-hidden="true"
+                    >
+                      <path d="M5 12l5 5L20 7" /></svg
+                    ><span
+                      >Plant health and critical alerts for the whole site</span
+                    >
+                  </li>
+                  <li>
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      aria-hidden="true"
+                    >
+                      <path d="M5 12l5 5L20 7" /></svg
+                    ><span>Shift completion so missed rounds are visible</span>
+                  </li>
+                  <li>
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      aria-hidden="true"
+                    >
+                      <path d="M5 12l5 5L20 7" /></svg
+                    ><span>Reports and Damage Review one click away</span>
+                  </li>
+                </ul>
+              </div>
+              <figure
+                class="ui-shot"
+                style="margin: 0"
+                data-od-id="shot-manager-dashboard"
+              >
+                <div class="ui-shot-chrome">
+                  <span class="ui-dot" aria-hidden="true"></span
+                  ><span class="ui-dot" aria-hidden="true"></span
+                  ><span class="ui-dot" aria-hidden="true"></span
+                  ><span class="meta">Manager · Site Dashboard</span
+                  ><span class="shot-open">Click to enlarge</span>
+                </div>
+                <button
+                  type="button"
+                  class="shot-btn"
+                  data-shot="manager-dashboard.png"
+                  data-title="Manager Dashboard"
+                >
+                  <img
+                    src="manager-dashboard.png"
+                    alt="ConMon manager dashboard with full site navigation, plant health, critical alerts, and colour-coded flotation cells"
+                    width="1852"
+                    height="961"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </button>
+                <figcaption>
+                  <strong>Manager Dashboard</strong
+                  ><span
+                    >Site operations and platform administration in one
+                    navigation.</span
+                  >
+                </figcaption>
+              </figure>
+            </div>
+          </div>
+
+          <div
+            class="role-panel"
+            role="tabpanel"
+            id="panel-artisan"
+            aria-labelledby="tab-artisan"
+            hidden
+            data-od-id="panel-artisan"
+          >
+            <div class="role-panel-grid">
+              <div class="showcase-copy">
+                <h3>Artisan Dashboard</h3>
+                <p class="lead">
+                  Shift Assignments for the crew on the round: cells assigned to
+                  you this shift, sorted by inspection priority.
+                </p>
+                <ul class="showcase-list">
+                  <li>
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      aria-hidden="true"
+                    >
+                      <path d="M5 12l5 5L20 7" /></svg
+                    ><span
+                      >Assigned flotation cells by site and section, ready to
+                      open</span
+                    >
+                  </li>
+                  <li>
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      aria-hidden="true"
+                    >
+                      <path d="M5 12l5 5L20 7" /></svg
+                    ><span
+                      >Offline Sync and Inspection History in Field Work</span
+                    >
+                  </li>
+                  <li>
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      aria-hidden="true"
+                    >
+                      <path d="M5 12l5 5L20 7" /></svg
+                    ><span
+                      >No admin clutter between the artisan and the sheet</span
+                    >
+                  </li>
+                </ul>
+              </div>
+              <figure
+                class="ui-shot"
+                style="margin: 0"
+                data-od-id="shot-artisan-dashboard"
+              >
+                <div class="ui-shot-chrome">
+                  <span class="ui-dot" aria-hidden="true"></span
+                  ><span class="ui-dot" aria-hidden="true"></span
+                  ><span class="ui-dot" aria-hidden="true"></span
+                  ><span class="meta">Artisan · Dashboard</span
+                  ><span class="shot-open">Click to enlarge</span>
+                </div>
+                <button
+                  type="button"
+                  class="shot-btn"
+                  data-shot="artisan-dashboard.png"
+                  data-title="Artisan Dashboard"
+                >
+                  <img
+                    src="artisan-dashboard.png"
+                    alt="ConMon artisan shift assignments listing flotation cells assigned this shift by section, with offline sync and inspection history"
+                    width="1850"
+                    height="960"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </button>
+                <figcaption>
+                  <strong>Artisan Dashboard · Shift Assignments</strong
+                  ><span
+                    >Cells assigned to you this shift, sorted by inspection
+                    priority.</span
+                  >
+                </figcaption>
+              </figure>
+            </div>
+          </div>
+
+          <div
+            class="role-panel"
+            role="tabpanel"
+            id="panel-admin"
+            aria-labelledby="tab-admin"
+            hidden
+            data-od-id="panel-admin"
+          >
+            <div class="role-panel-grid">
+              <div class="showcase-copy">
+                <h3>Admin Dashboard</h3>
+                <p class="lead">
+                  Platform control for the organisation: sites, users and
+                  access, and system configuration behind the daily rounds.
+                </p>
+                <ul class="showcase-list">
+                  <li>
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      aria-hidden="true"
+                    >
+                      <path d="M5 12l5 5L20 7" /></svg
+                    ><span>Mining sites setup and organisation scope</span>
+                  </li>
+                  <li>
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      aria-hidden="true"
+                    >
+                      <path d="M5 12l5 5L20 7" /></svg
+                    ><span>Users, roles, and site-create permissions</span>
+                  </li>
+                  <li>
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      aria-hidden="true"
+                    >
+                      <path d="M5 12l5 5L20 7" /></svg
+                    ><span>Audit and system settings in one place</span>
+                  </li>
+                </ul>
+              </div>
+              <figure
+                class="ui-shot"
+                style="margin: 0"
+                data-od-id="shot-admin-dashboard"
+              >
+                <div class="ui-shot-chrome">
+                  <span class="ui-dot" aria-hidden="true"></span
+                  ><span class="ui-dot" aria-hidden="true"></span
+                  ><span class="ui-dot" aria-hidden="true"></span
+                  ><span class="meta">Admin · Dashboard</span
+                  ><span class="shot-open">Click to enlarge</span>
+                </div>
+                <button
+                  type="button"
+                  class="shot-btn"
+                  data-shot="admin-dashboard.png"
+                  data-title="Admin Dashboard"
+                >
+                  <img
+                    src="admin-dashboard.png"
+                    alt="ConMon admin site dashboard with platform administration navigation for mining sites setup, users and access, AI settings, and notifications"
+                    width="1847"
+                    height="956"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </button>
+                <figcaption>
+                  <strong>Admin Dashboard</strong
+                  ><span
+                    >The same site view, plus Platform Administration: sites,
+                    users, AI settings, and notifications.</span
+                  >
+                </figcaption>
+              </figure>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <hr class="section-divider" />
+
+      <!-- People, access & settings -->
+      <section class="section" data-od-id="admin-gallery" id="admin">
+        <div class="container">
+          <div class="section-intro centered">
+            <h2>People, access, and platform settings</h2>
+            <p class="lead">
+              The administration screens that keep roles honest and AI analysis
+              under manager control.
+            </p>
+          </div>
+          <div class="gallery-grid">
+            <figure class="gallery-card" data-od-id="shot-users-permissions">
+              <button
+                type="button"
+                class="shot-btn"
+                data-shot="users-and-permissions.png"
+                data-title="Users &amp; Permissions"
+              >
+                <img
+                  src="users-and-permissions.png"
+                  alt="ConMon users and access screen listing people with Artisan, Manager, and Admin roles, status, and site-create permissions"
+                  width="1850"
+                  height="960"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </button>
+              <figcaption>
+                <strong>Users &amp; Permissions</strong
+                ><span
+                  >Invite people, assign Artisan, Manager, or Admin roles, and
+                  keep site creation Admin-only.</span
+                >
+              </figcaption>
+            </figure>
+            <figure class="gallery-card" data-od-id="shot-manager-role">
+              <button
+                type="button"
+                class="shot-btn"
+                data-shot="manager-role.png"
+                data-title="Manager Profile"
+              >
+                <img
+                  src="manager-role.png"
+                  alt="ConMon manager user profile showing role, active status, reporting line, and work history"
+                  width="1851"
+                  height="957"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </button>
+              <figcaption>
+                <strong>Manager Profile</strong
+                ><span
+                  >Role, status, reporting line, and work history for a site
+                  manager.</span
+                >
+              </figcaption>
+            </figure>
+            <figure class="gallery-card" data-od-id="shot-artisan-role">
+              <button
+                type="button"
+                class="shot-btn"
+                data-shot="artisan-role.png"
+                data-title="Artisan Profile"
+              >
+                <img
+                  src="artisan-role.png"
+                  alt="ConMon artisan user profile showing submitted inspections, sites inspected, and cells inspected"
+                  width="1851"
+                  height="957"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </button>
+              <figcaption>
+                <strong>Artisan Profile</strong
+                ><span
+                  >Submitted inspections and cells inspected, tied to the
+                  artisan who logged them.</span
+                >
+              </figcaption>
+            </figure>
+            <figure class="gallery-card" data-od-id="shot-ai-settings">
+              <button
+                type="button"
+                class="shot-btn"
+                data-shot="ai-activation-settings.png"
+                data-title="AI Activation Settings"
+              >
+                <img
+                  src="ai-activation-settings.png"
+                  alt="ConMon AI activation settings with enable toggle, analysis model selection, and vectorize backfill controls"
+                  width="1847"
+                  height="960"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </button>
+              <figcaption>
+                <strong>AI Activation Settings</strong
+                ><span
+                  >Enable AI Analysis, choose the model, and backfill vectors
+                  for submitted inspections.</span
+                >
+              </figcaption>
+            </figure>
+            <figure class="gallery-card" data-od-id="shot-system-settings">
+              <button
+                type="button"
+                class="shot-btn"
+                data-shot="system-settings.png"
+                data-title="System Settings"
+              >
+                <img
+                  src="system-settings.png"
+                  alt="ConMon system settings showing organisation name, slug, and timezone configuration"
+                  width="1850"
+                  height="957"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </button>
+              <figcaption>
+                <strong>System Settings</strong
+                ><span
+                  >Organisation profile, timezone, and links to specialised
+                  admin settings.</span
+                >
+              </figcaption>
+            </figure>
+            <div
+              class="gallery-card"
+              data-od-id="gallery-spares-note"
+              style="
+                padding: 28px;
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                gap: 10px;
+              "
+            >
+              <h3 style="font-size: 20px">
+                Spares Inventory stays on the breakdown
+              </h3>
+              <p
+                style="
+                  margin: 0;
+                  color: color-mix(in oklch, var(--fg) 62%, var(--muted));
+                  font-size: 15px;
+                "
+              >
+                Spares are logged with the incident in ConMon today (on site, on
+                order, or unavailable) and reviewed alongside Damage Review. No
+                separate spares screenshot was supplied, so none is shown here
+                rather than faking one.
+              </p>
+              <a
+                class="btn btn-ghost btn-arrow"
+                href="#features"
+                style="align-self: flex-start; padding-inline: 0"
+                >See Spares in Features</a
+              >
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <hr class="section-divider" />
+
+      <!-- What's Different -->
+      <section
+        class="section section-muted"
+        data-od-id="whats-different"
+        id="whats-different"
+      >
+        <div class="container">
+          <div
+            class="grid-2"
+            style="
+              align-items: center;
+              margin-bottom: var(--gap-xl);
+              gap: var(--gap-xl);
+            "
+          >
+            <div class="section-intro" style="margin-bottom: 0">
+              <h2>What's different when ConMon is on the round</h2>
+              <p class="lead">
+                Each plant-floor problem maps to a concrete ConMon capability,
+                built for logging condition on flotation cells, valves, pumps,
+                and conveyor belts.
+              </p>
+            </div>
+            <figure class="media-frame cover" data-od-id="diff-media">
+              <img
+                class="content-img"
+                src="assets/images/conmon-inspection-tablet.jpg"
+                alt="Site worker in a hard hat reviewing information on a tablet"
+                width="1600"
+                height="1067"
+                loading="lazy"
+                decoding="async"
+              />
+            </figure>
+          </div>
+          <div class="diff-grid">
+            <article class="diff-card" data-od-id="diff-offline">
+              <p class="diff-label">Offline floor</p>
+              <h3>Rounds continue without Wi‑Fi</h3>
+              <p>Signal loss used to stop the clipboard.</p>
+              <p class="diff-solve">
+                <strong>ConMon:</strong> Offline-first capture with PowerSync
+                drafts that sync when the plant reconnects.
+              </p>
+            </article>
+            <article class="diff-card" data-od-id="diff-evidence">
+              <p class="diff-label">Evidence</p>
+              <h3>Critical scores need photos</h3>
+              <p>Low scores without images left managers guessing.</p>
+              <p class="diff-solve">
+                <strong>ConMon:</strong> Scores <span class="num">1</span>–<span
+                  class="num"
+                  >2</span
+                >
+                require damage photos before submit. Evidence stays on the asset
+                record.
+              </p>
+            </article>
+            <article class="diff-card" data-od-id="diff-assets">
+              <p class="diff-label">Structure</p>
+              <h3>Every asset stays in hierarchy</h3>
+              <p>Cells, valves, pumps, and belts blurred across sheets.</p>
+              <p class="diff-solve">
+                <strong>ConMon:</strong> Organization → Site → Section → Asset,
+                with search and site switcher for multi-plant crews.
+              </p>
+            </article>
+            <article class="diff-card" data-od-id="diff-roles">
+              <p class="diff-label">Accountability</p>
+              <h3>Roles replace shared logins</h3>
+              <p>One account meant no ownership of a score.</p>
+              <p class="diff-solve">
+                <strong>ConMon:</strong> Artisan, Manager, and Admin with scoped
+                assignments and invite-based onboarding.
+              </p>
+            </article>
+            <article class="diff-card" data-od-id="diff-visibility">
+              <p class="diff-label">Visibility</p>
+              <h3>Managers see degradation live</h3>
+              <p>Degrading equipment stayed invisible until failure.</p>
+              <p class="diff-solve">
+                <strong>ConMon:</strong> Condition legend and review of latest
+                submitted scores across the plant.
+              </p>
+            </article>
+            <article class="diff-card" data-od-id="diff-spares">
+              <p class="diff-label">Spares</p>
+              <h3>Spare status on the incident</h3>
+              <p>Fitters discovered stock only after arriving.</p>
+              <p class="diff-solve">
+                <strong>ConMon:</strong> Spares inventory status is logged with
+                the breakdown: on site, on order, or unavailable.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <hr class="section-divider" />
+
+      <!-- Pricing · pricing-3 -->
+      <section class="section" data-od-id="pricing" id="pricing">
+        <div class="container">
+          <div class="pricing-header">
+            <span class="pill pill-muted" data-od-id="pricing-badge"
+              >Plans</span
+            >
+            <h2 style="margin-top: 20px">
+              SME and Enterprise, quoted to your plant
+            </h2>
+            <p class="lead">
+              Same monitoring core for flotation cells, valves, pumps, and
+              belts. Enterprise adds depth for multi-site ops and identity.
+            </p>
+          </div>
+
+          <div
+            class="pricing-enterprise-band"
+            data-od-id="pricing-enterprise-band"
+          >
+            <div>
+              <h3>Running more than one site?</h3>
+              <p>
+                Enterprise covers multi-site switchers, SAML SSO, AI analysis
+                controls, and dedicated onboarding. Still contact-led pricing.
+              </p>
+            </div>
+            <a
+              class="btn btn-secondary"
+              href="#cta-strip"
+              data-od-id="enterprise-band-cta"
+              >Talk to Enterprise Sales</a
+            >
+          </div>
+
+          <div class="pricing-plans">
+            <div class="plan-card" data-od-id="plan-sme">
+              <div class="row-between" style="align-items: flex-start">
+                <span class="plan-name">SME</span>
+                <span class="pill" data-od-id="badge-contact-sme"
+                  >Contact for Pricing</span
+                >
+              </div>
+              <p class="plan-price">Custom quote</p>
+              <p class="plan-price-note">
+                Single-tenant organization · equipment condition MVP
+              </p>
+              <ul>
+                <li>
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    aria-hidden="true"
+                  >
+                    <path d="M5 12l5 5L20 7" />
+                  </svg>
+                  <span>Offline inspection sheets with auto-save drafts</span>
+                </li>
+                <li>
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    aria-hidden="true"
+                  >
+                    <path d="M5 12l5 5L20 7" />
+                  </svg>
+                  <span
+                    >Condition scores <span class="num">1</span>–<span
+                      class="num"
+                      >5</span
+                    >
+                    with photo requirements</span
+                  >
+                </li>
+                <li>
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    aria-hidden="true"
+                  >
+                    <path d="M5 12l5 5L20 7" />
+                  </svg>
+                  <span>Hierarchy for cells, valves, pumps, and belts</span>
+                </li>
+                <li>
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    aria-hidden="true"
+                  >
+                    <path d="M5 12l5 5L20 7" />
+                  </svg>
+                  <span>Spares status on breakdown reports</span>
+                </li>
+                <li>
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    aria-hidden="true"
+                  >
+                    <path d="M5 12l5 5L20 7" />
+                  </svg>
+                  <span>Role invites · Artisan, Manager, Admin</span>
+                </li>
+              </ul>
+              <div class="plan-cta">
+                <a
+                  class="btn btn-secondary"
+                  href="#cta-strip"
+                  data-od-id="sme-cta"
+                  >Request SME Quote</a
+                >
+              </div>
+            </div>
+
+            <div class="plan-card is-featured" data-od-id="plan-enterprise">
+              <span class="plan-popular">Popular</span>
+              <div class="row-between" style="align-items: flex-start">
+                <span class="plan-name">Enterprise</span>
+                <span class="pill" data-od-id="badge-contact-enterprise"
+                  >Contact for Pricing</span
+                >
+              </div>
+              <p class="plan-price">Custom quote</p>
+              <p class="plan-price-note">
+                Everything in SME, plus multi-site depth and SSO
+              </p>
+              <ul>
+                <li>
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    aria-hidden="true"
+                  >
+                    <path d="M5 12l5 5L20 7" />
+                  </svg>
+                  <span>Multi-site switcher across the organization</span>
+                </li>
+                <li>
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    aria-hidden="true"
+                  >
+                    <path d="M5 12l5 5L20 7" />
+                  </svg>
+                  <span>SAML SSO for enterprise identity</span>
+                </li>
+                <li>
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    aria-hidden="true"
+                  >
+                    <path d="M5 12l5 5L20 7" />
+                  </svg>
+                  <span>Per-site notification settings and alert routing</span>
+                </li>
+                <li>
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    aria-hidden="true"
+                  >
+                    <path d="M5 12l5 5L20 7" />
+                  </svg>
+                  <span>AI Analysis activation and batch backfill</span>
+                </li>
+                <li>
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    aria-hidden="true"
+                  >
+                    <path d="M5 12l5 5L20 7" />
+                  </svg>
+                  <span>CSV / PDF export paths and dedicated onboarding</span>
+                </li>
+              </ul>
+              <div class="plan-cta">
+                <a
+                  class="btn btn-secondary"
+                  href="#cta-strip"
+                  data-od-id="enterprise-cta"
+                  >Request Enterprise Quote</a
+                >
+              </div>
+            </div>
+          </div>
+
+          <figure
+            class="media-frame cover"
+            style="margin-top: var(--gap-xl)"
+            data-od-id="pricing-media"
+          >
+            <img
+              class="content-img"
+              src="assets/images/conmon-enterprise-site.jpg"
+              alt="Large industrial facility representing multi-site plant operations"
+              width="1600"
+              height="1067"
+              loading="lazy"
+              decoding="async"
+            />
+          </figure>
+          <p class="pricing-foot">
+            No published list prices. Quotes reflect site count, crew size, and
+            SSO requirements.
+          </p>
+        </div>
+      </section>
+
+      <hr class="section-divider" />
+
+      <section
+        class="section"
+        data-od-id="cta-strip"
+        id="cta-strip"
+        style="text-align: center"
+      >
+        <div class="container" style="max-width: 600px">
+          <h2>Put ConMon on your next equipment round</h2>
+          <p class="lead" style="margin: 16px auto 32px">
+            Tell us which assets you monitor (flotation cells, valves, pumps,
+            belts) and whether you need SME or Enterprise with SAML SSO.
+          </p>
+          <a
+            class="btn btn-primary"
+            href="mailto:noreply@mydomain.com?subject=ConMon%20pricing%20inquiry"
+            data-od-id="footer-cta"
+            >Contact for Pricing</a
+          >
+        </div>
+      </section>
+    </main>
+
+    <footer class="pagefoot" data-od-id="footer">
+      <div class="row-between container">
+        <span>© 2026 ConMon · Equipment condition monitoring</span>
+        <span class="meta">Photos via Unsplash · mydomain.com</span>
+      </div>
+    </footer>
+    <dialog
+      class="shot-dialog"
+      id="shot-dialog"
+      aria-labelledby="shot-dialog-title"
+      data-od-id="shot-dialog"
+    >
+      <div class="shot-dialog-head">
+        <strong id="shot-dialog-title">Screenshot</strong>
+        <button type="button" class="shot-dialog-close" id="shot-dialog-close">
+          Close
+        </button>
+      </div>
+      <img id="shot-dialog-img" src="" alt="" width="1850" height="957" />
+    </dialog>
+
+    <script>
+      ;(function () {
+        // Role dashboard tabs
+        var tabs = Array.prototype.slice.call(
+          document.querySelectorAll("[data-role-tab]")
+        )
+        function selectRole(name, focusTab) {
+          tabs.forEach(function (tab) {
+            var active = tab.getAttribute("data-role-tab") === name
+            tab.setAttribute("aria-selected", active ? "true" : "false")
+            tab.tabIndex = active ? 0 : -1
+            var panel = document.getElementById(
+              tab.getAttribute("aria-controls")
+            )
+            if (panel) panel.hidden = !active
+            if (active && focusTab) tab.focus()
+          })
+        }
+        tabs.forEach(function (tab, i) {
+          tab.addEventListener("click", function () {
+            selectRole(tab.getAttribute("data-role-tab"), false)
+          })
+          tab.addEventListener("keydown", function (e) {
+            var next = null
+            if (e.key === "ArrowRight") next = tabs[(i + 1) % tabs.length]
+            if (e.key === "ArrowLeft")
+              next = tabs[(i - 1 + tabs.length) % tabs.length]
+            if (next) {
+              e.preventDefault()
+              selectRole(next.getAttribute("data-role-tab"), true)
+            }
+          })
+        })
+        // Screenshot lightbox
+        var dialog = document.getElementById("shot-dialog")
+        var dialogImg = document.getElementById("shot-dialog-img")
+        var dialogTitle = document.getElementById("shot-dialog-title")
+        var dialogClose = document.getElementById("shot-dialog-close")
+        document.querySelectorAll("[data-shot]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var src = btn.getAttribute("data-shot")
+            var title = btn.getAttribute("data-title") || "ConMon screenshot"
+            var img = btn.querySelector("img")
+            dialogImg.src = src
+            dialogImg.alt = img ? img.alt : title
+            dialogTitle.textContent = title.replace(/&amp;/g, "&")
+            if (typeof dialog.showModal === "function") dialog.showModal()
+          })
+        })
+        if (dialogClose)
+          dialogClose.addEventListener("click", function () {
+            dialog.close()
+          })
+        if (dialog)
+          dialog.addEventListener("click", function (e) {
+            if (e.target === dialog) dialog.close()
+          })
+      })()
+    </script>
+    <script>
+      ;(function () {
+        var nav = document.getElementById("topnav")
+        var hero = document.getElementById("hero")
+        if (!nav || !hero) return
+        function setOverHero(active) {
+          if (active) nav.classList.add("is-over-hero")
+          else nav.classList.remove("is-over-hero")
+        }
+        if (!("IntersectionObserver" in window)) {
+          setOverHero(window.scrollY < 80)
+          return
+        }
+        var observer = new IntersectionObserver(
+          function (entries) {
+            entries.forEach(function (entry) {
+              setOverHero(
+                entry.isIntersecting && entry.intersectionRatio > 0.12
+              )
+            })
+          },
+          { threshold: [0, 0.12, 0.4] }
+        )
+        observer.observe(hero)
+        setOverHero(true)
+      })()
+    </script>
+  </body>
+</html>

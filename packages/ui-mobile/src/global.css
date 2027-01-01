@@ -1,0 +1,14 @@
+@import "tailwindcss";
+@import "uniwind";
+@import "@repo/theme/dist/theme-mobile.css";
+
+@source "../**/*.{ts,tsx}";
+@source "../../../../apps/mobile/**/*.{ts,tsx}";
+@source "../../../../apps/storybook-native/**/*.{ts,tsx}";
+
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+}

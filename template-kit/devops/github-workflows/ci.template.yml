@@ -1,0 +1,58 @@
+# CI — lint, typecheck, test, build on every push/PR.
+# Pattern reference: helpdesk-app .github/workflows/ci.yml
+
+name: CI
+
+on:
+  push:
+    branches: [{{CI_BRANCHES_YAML}}]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate-and-build:
+    name: Lint, Typecheck, Test & Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "{{BUN_VERSION}}"
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Lint, typecheck, and build (affected)
+        run: bunx turbo run lint typecheck build --filter=...[origin/main] --filter=!e2e --filter=!mobile
+
+      - name: AI instructions sync check
+        run: bun run sync:ai-docs
+
+  e2e:
+    name: Playwright E2E
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/staging')
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "{{BUN_VERSION}}"
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Install Playwright browsers
+        run: bunx playwright install --with-deps chromium
+        working-directory: e2e
+
+      - name: Run E2E tests
+        run: bun run --cwd e2e test
+        env:
+          CI: "1"

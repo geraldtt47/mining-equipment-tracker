@@ -1,0 +1,78 @@
+# Project Scope — {{PRODUCT_NAME}}
+
+> Fill via grill-me before scaffolding. Single source of truth for *what* you are building.
+
+## One-liner
+
+{{ONE_LINE_PITCH}}
+
+## Problem
+
+Who has this problem? What pain exists today?
+
+## Solution
+
+What does the product do in plain language?
+
+## Target users
+
+| Persona | Needs |
+|---------|-------|
+| | |
+
+## MVP scope (in)
+
+- 
+- 
+- 
+
+## MVP scope (out)
+
+- 
+- 
+
+## Success metrics
+
+| Metric | Target (90 days) |
+|--------|------------------|
+| | |
+
+## Monetization
+
+- [ ] Subscriptions
+- [ ] Usage credits
+- [ ] One-time
+- [ ] Free tier only (MVP)
+
+**Billing track**: domain-payments | auth-paystack | auth-stripe | off
+
+## Region & compliance
+
+- Primary region: ZA | US | EU
+- POPIA / GDPR needed? yes | no | later
+
+## Platforms
+
+- [ ] Web dashboard
+- [ ] Marketing site
+- [ ] Mobile (iOS/Android)
+- [ ] Desktop (Tauri)
+- [ ] API only
+
+## Tenancy
+
+- single | multi | multi-hidden | invite-only
+
+## Risks & assumptions
+
+| Risk | Mitigation |
+|------|------------|
+| | |
+
+## Open questions
+
+- 
+
+---
+
+**Next**: [project-tech-stack.md](./project-tech-stack.md) → [project-implementation-phases.md](./project-implementation-phases.md)

@@ -1,0 +1,48 @@
+---
+description: Local Docker Compose port policy — increment host port on conflict
+globs: compose/**,docker/**,.env.example,compose/.env.example
+alwaysApply: false
+---
+
+# Local Docker development
+
+## Port conflict policy
+
+On `port is already allocated` or bind conflict:
+
+1. Bump the **host** side of the port mapping only (`5433:5432` → `5434:5432`).
+2. Try the next integer until the bind succeeds.
+3. **Never** change the container port in Compose service env (`DATABASE_URL` stays `@db:5432`).
+4. Update **host** URLs in root `.env.example` and the developer's local `.env` (do not commit `.env`).
+
+After changing a host port, update in sync:
+
+1. `compose/docker-compose.local.yml` (`HOST:CONTAINER`)
+2. Root `.env.example` (`DATABASE_URL`, `MINIO_*`, `POWERSYNC_URL`, etc.)
+3. Developer's local `.env` (document in comments)
+
+Same increment rule applies to MinIO, Mailpit, PowerSync, LocalStack, MySQL, Convex, or any new service.
+
+## ConMon default host ports
+
+| Service | Default host port | Container port | Compose file |
+|---------|-------------------|----------------|--------------|
+| Postgres (`db`) | **5434** | 5432 | `docker-compose.local.yml` |
+| Mailpit SMTP / UI | 1025 / 8025 | same | same |
+| MinIO API / console | 9000 / 9001 | same | same |
+| App (full stack verify) | 3000 | 3000 | same |
+| PowerSync (Phase 3) | 8080 | 8080 | `docker-compose.local.yml` |
+| LocalStack (opt-in) | **4566** | 4566 | same — Compose profile `localstack` when `LOCALSTACK_ENABLED=true` |
+
+## Host vs container
+
+- **Inside Compose:** services use DNS names and container ports (`db:5432`, `minio:9000`).
+- **On the host:** Prisma CLI, `bun dev`, and other host tools use `localhost:HOST_PORT`.
+
+Production Compose (`docker-compose.prod.yml`) does not publish Postgres to the host — host port mapping is **local overlay only**.
+
+## References
+
+- [compose/README.md](../../compose/README.md) — operator steps
+- [docs/deployment/local-docker-port-conflicts.md](../../docs/deployment/local-docker-port-conflicts.md)
+- [docs/deployment/localstack-and-aws-local-cdk.md](../../docs/deployment/localstack-and-aws-local-cdk.md)

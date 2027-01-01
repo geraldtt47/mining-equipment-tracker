@@ -1,0 +1,73 @@
+---
+description: Native device capabilities and OS permissions in apps/mobile/lib — module layout, facades, and request timing
+alwaysApply: false
+globs: apps/mobile/lib/**,apps/mobile/components/**,apps/mobile/app/**
+---
+
+# Mobile native capabilities (`apps/mobile/lib`)
+
+Hub: [manual 17](../../docs/manual/17-native-device-capabilities.md) (local notifications pattern) · Facade analogy: web `@/lib/toast.ts` + [manual 11](../../docs/manual/11-loading-and-feedback-states.md) · Env: [plans/mobile](../../plans/mobile/README.md) + `apps/mobile/.env.example` · Native rebuild: [mobile-expo-dev.mdc](./mobile-expo-dev.mdc) · Tests: [testing-mobile.mdc](./testing-mobile.mdc)
+
+## Module layout (capability-first)
+
+Organize by **what the user/feature needs**, not by a global “permissions layer.”
+
+| Module | Owns | Permission helpers |
+|--------|------|-------------------|
+| `notifications.ts` | Handler, channels (Android), schedule/cancel, tokens if needed | Notification permission only |
+| `camera.ts` / `media-picker.ts` | Camera / library picker flows (e.g. inspection evidence photos) | Camera / photos permission only |
+| `haptics.ts` | Semantic feedback (`success`, `warning`, `destructive`, …) | Usually none |
+| Other peripherals (`bluetooth.ts`, …) | Only when product requires | Co-located with that API |
+
+**Do not** create a fat `permissions.ts` that exports every `requestXAsync` for the app. That becomes a god module and hides *when* permission is requested.
+
+**Do** add a thin `lib/permissions/` (optional) for **cross-cutting only**:
+
+- Shared types (`PermissionOutcome`, status enums)
+- `openAppSettings()` when permanently denied
+- Small UX helpers (e.g. standard “denied” copy hooks) — not feature-specific request logic
+
+## Facade boundary
+
+- Feature code imports **`@/lib/notifications`**, **`@/lib/camera`**, **`@/lib/haptics`**, etc.
+- **Do not** import `expo-notifications`, `expo-image-picker`, `expo-haptics`, etc. in `apps/mobile/app/**` or `components/**` except inside the matching lib module (same idea as web `@/lib/toast.ts` vs Sonner — see [vite-client-ui.mdc](./vite-client-ui.mdc)).
+- Lib modules wrap Expo APIs, normalize errors, and document platform limits (physical device, dev client vs Expo Go — see [manual 17](../../docs/manual/17-native-device-capabilities.md)).
+
+## When to request permission
+
+- Request **in context**: user enables reminders, taps “Add photo” on an inspection, opens camera, etc.
+- **Do not** batch-request all permissions at cold start unless product explicitly requires it.
+- Prefer **`ensure*`** / **`get*PermissionStatus`** helpers that are idempotent before showing system dialogs.
+
+## API shape (senior expectations)
+
+- Async functions return explicit outcomes (boolean, or `{ granted, canAskAgain }`), not bare throws for expected denial.
+- Side effects (scheduling, cancelling) live next to the permission that guards them.
+- Pure scheduling/time logic → unit test under `apps/mobile/lib/**/__tests__/`.
+- Config and feature flags → `@repo/env` / `apps/mobile/lib/env.ts` (when added), not raw `process.env` in screens — see [plans/mobile](../../plans/mobile/README.md).
+
+## UI vs lib
+
+- **Components / screens**: toggles, buttons, copy, navigation after grant/deny.
+- **Lib**: Expo calls, permission requests, persistence keys only if owned by that domain (or shared storage helper).
+
+## YAGNI
+
+- Add modules when a screen or setting needs them; do not scaffold `bluetooth.ts`, `permissions.ts` (monolith), or empty peripheral files preemptively.
+
+## Example (local notifications — manual 17)
+
+`notifications.ts` may export:
+
+- One-time handler setup (module init or `configureNotifications()` called from bootstrap)
+- `ensureNotificationPermission(): Promise<boolean>` (or structured outcome)
+- Domain-specific `schedule*()` / `cancel*()` (names match product copy, not generic stubs)
+
+Reminder-style UI imports these from `@/lib/notifications`, not from `expo-notifications` directly.
+
+**ConMon boundary:** Manager **email** notification rules (`/admin/notifications`, server jobs) are separate from local OS notifications — do not implement email rules inside `notifications.ts`.
+
+## Example (ConMon features)
+
+- **Inspection photos:** `camera.ts` owns picker + media permissions; inspection screen calls `@/lib/camera`.
+- **Destructive actions:** `haptics.ts` for delete/clear feedback; no permission dialog.

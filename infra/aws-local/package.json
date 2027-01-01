@@ -1,0 +1,20 @@
+{
+  "name": "@assetconmontracker/aws-local",
+  "version": "0.0.1",
+  "private": true,
+  "scripts": {
+    "build": "tsc --noEmit",
+    "cdk": "cdklocal"
+  },
+  "dependencies": {
+    "aws-cdk-lib": "^2.232.0",
+    "constructs": "^10.4.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.19.0",
+    "aws-cdk": "^2.1033.0",
+    "aws-cdk-local": "^3.0.4",
+    "tsx": "^4.20.6",
+    "typescript": "^5.9.3"
+  }
+}

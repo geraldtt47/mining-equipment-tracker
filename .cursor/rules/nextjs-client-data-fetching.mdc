@@ -1,0 +1,67 @@
+---
+description: Data fetching patterns using TanStack Query (React Query) in the Next.js web app
+alwaysApply: false
+globs: apps/web/components/**,apps/web/hooks/**,apps/web/app/**
+---
+
+# Data Fetching (TanStack Query)
+
+- Follow repository-wide naming, readability, and comment rules in `.cursor/rules/code-standards.mdc` (Copilot mirror: `.github/instructions/code-standards.instructions.md`).
+
+- **TanStack Query** (`@tanstack/react-query`) — all server state in client components goes through `useQuery` / `useMutation`. The `QueryClientProvider` wraps the app in `apps/web/lib/query-provider.tsx`.
+- **Axios via `@repo/api`** — use the pre-configured `apiClient` (or other named clients) from `@repo/api` for all HTTP calls in client components. Do **not** use the native `fetch` API in client components or custom hooks, and do **not** create ad-hoc Axios instances.
+- **Server Components (RSC) exception**: React Server Components and Next.js API route handlers may use the Node.js `fetch` API or call server functions directly — Axios is not required on the server where there is no benefit.
+- **Streaming exception**: The Vercel AI SDK (`ai` package) uses `fetch` internally for streaming chat responses. Do **not** replace AI SDK streaming calls with Axios.
+- **Single source of truth**: all Axios instance configuration (base URL, Bearer token interceptor, error normalization) lives in `packages/api`. Never create a raw `axios.create(...)` call outside of that package.
+- **Shared response types**: type `useQuery` generics with interfaces from `@repo/types` (e.g., `ChatSession`, `Message`). Never define response shapes locally when they are shared across packages — `@repo/types` is the single source of truth.
+- **Shared request payloads**: import request payload types and Zod schemas from `@repo/schemas` for typed request bodies.
+- **Error handling**: errors thrown by `apiClient` are already normalized to `AppError` (`{ status, message, code }`) by the response interceptor. Access `error` directly — no need to inspect `error.response.data` manually.
+
+```tsx
+import type { ChatSession } from "@repo/types";
+import { apiClient } from "@repo/api";
+
+const { data: sessions, isLoading, error } = useQuery<ChatSession[]>({
+  queryKey: ["sessions"],
+  queryFn: async () => {
+    const response = await apiClient.get<ChatSession[]>("/api/chat/sessions");
+    return response.data;
+  },
+});
+```
+
+## Adding a new API surface
+
+When integrating a third-party API (e.g., OpenAI, a payment gateway), create a new named client in `packages/api/src/clients/` using the `createApiClient` factory. Export it from `packages/api/src/index.ts`. Never instantiate Axios outside this package.
+
+```ts
+// packages/api/src/clients/openai-api-client.ts
+import { createApiClient } from "../create-api-client";
+
+export const openaiApiClient = createApiClient({
+  baseURL: "https://api.openai.com/v1",
+  getToken: () => process.env.OPENAI_API_KEY,
+});
+```
+
+## Query and mutation conventions
+
+- Query keys: use descriptive string arrays, e.g. `["sessions"]`, `["messages", threadId]`.
+- Mutations that change server state must call `queryClient.invalidateQueries()` with the relevant key after success.
+- Prefer destructuring returned values from hooks: `const { mutate, isPending } = useMutation(...)`.
+- Never use `useEffect` + `useState` for data fetching — always use `useQuery` in client components.
+- Use `isLoading` (not `isPending`) to gate skeleton rendering — `isLoading` is only `true` on the first fetch, avoiding skeleton flashes on background refetches.
+- Handle errors with an early return before the main JSX to keep the happy path clean.
+- **Self-contained child mutations**: when a component owns a specific action (e.g., delete session, rename thread), it encapsulates its own `useMutation` internally — do **not** hoist it to the page. Only hoist a mutation to the page when its state must be shared with sibling components or when it coordinates with a form initialized at the page level.
+
+## ESLint Compliance
+
+- **`prefer-destructuring`** (error): always destructure from objects. Use `const { data } = useQuery(...)` and `const { mutate, isPending } = useMutation(...)` — never `const result = useQuery(...); result.data`.
+- **`@typescript-eslint/no-unused-vars`** (warn): remove unused variables. Prefix with `_` to intentionally ignore (`_unusedParam`).
+- **`no-eval` / `no-new-func`** (error): never use `eval()` or `new Function()` — this is a hard security rule across all application code.
+
+
+
+
+
+

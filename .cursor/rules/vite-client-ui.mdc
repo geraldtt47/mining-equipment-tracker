@@ -1,0 +1,126 @@
+---
+description: UI component patterns for loading skeletons, feedback states, and page architecture in the Vite web app
+alwaysApply: false
+globs: apps/web/**
+---
+
+# UI Components (Vite web + desktop)
+
+**Responsive:** Mobile-first layouts and breakpoints — see `responsive-web.mdc`.
+
+## Coding style
+
+- Prefer destructuring returned values from hooks and objects for readability (e.g., `const { mutate, isPending } = useMutation(...)`).
+- Follow repository-wide naming, readability, and comment rules in `.cursor/rules/code-standards.mdc`.
+
+## Shared package imports
+
+**Always import domain definitions from shared packages — never redefine them locally.**
+
+| What | Import from | Example usage |
+|---|---|---|
+| Product types, Zod schemas + form value types | `@repo/domain-*/schemas and @repo/domain-*/api` | `loginFormSchema`, `CreateSectionValues` |
+| Headless data hooks / mutations | `@repo/domain-*/schemas and @repo/domain-*/api/headless` | `useCreateSectionMutation` |
+| UI primitives | `@repo/ui` | `Button`, `Skeleton`, `Spinner`, `Dialog` |
+
+## Page component architecture
+
+Pages are **thin orchestrators**. They own data fetching and only mutations that coordinate across sibling components. Display logic and self-contained mutations live in focused child components.
+
+### Lean page pattern
+
+```tsx
+export default function SessionsPage() {
+  const { data: sessions, isLoading, error } = useQuery({ ... });
+  const { mutate: createSession, isPending } = useMutation({ ... });
+
+  if (error) return <LoadError message="Failed to load sessions. Please try again." />;
+
+  return (
+    <>
+      {isLoading ? (
+        <PageSkeleton />
+      ) : sessions ? (
+        <>
+          <SessionList sessions={sessions} />
+          <NewSessionButton onCreate={createSession} isPending={isPending} />
+        </>
+      ) : null}
+    </>
+  );
+}
+```
+
+### Error and loading rendering
+
+- **Error early return**: `if (error) return <LoadError message="..." />` before the main JSX.
+- **Loading ternary**: `{isLoading ? <PageSkeleton /> : data ? <content /> : null}` — one ternary, no nested conditionals.
+
+## Loading skeletons
+
+- Import `Skeleton` from `@repo/ui/components/skeleton` — tokens come from `@repo/theme` via `bg-muted`.
+- **Inline pattern** — render skeleton rows inside the same container as real rows via a ternary. One header, no duplicate structure.
+- Create page-level skeleton components only when reused across multiple pages.
+- Use `isLoading` (query) for skeletons — not `isPending` (mutation).
+
+## Loading states on buttons
+
+- Import `Button` from `@repo/ui/components/button` with `loading` and `disabled` props.
+- Use `loading={isPending}` from `useMutation` — the button shows `Spinner` and disables automatically.
+- Do **not** manually embed `Loader2` or `Spinner` in buttons when `Button.loading` is available.
+
+```tsx
+<Button type="submit" loading={isPending} disabled={isPending || !isValid}>
+  Sign in
+</Button>
+```
+
+## Modal vs full-screen forms
+
+Choose container based on form complexity — revisit when forms grow:
+
+| Scenario | Web / desktop | Mobile (see `mobile-ui.mdc`) |
+|---|---|---|
+| ≤3–5 fields, simple layout | `Dialog` from `@repo/ui` | `@repo/ui-mobile` Sheet (`@gorhom/bottom-sheet`; see `mobile-ui.mdc`) |
+| Multi-section, many fields, deep linking | Full screen / route | Full screen / route |
+| **Multi-step wizard** (2+ steps, Back/Next) | **Full screen / route** + Formity — see [`vite-client-multi-step-forms.mdc`](./vite-client-multi-step-forms.mdc) | Full screen / route (plain RHF; no Formity on RN) |
+| Confirm / delete | `AlertDialog` | `AlertDialog` |
+
+Do **not** default to full-screen forms preemptively. Graduate to a route when a modal/sheet becomes cramped. Do **not** put a full Formity wizard inside a `Dialog`.
+
+## UI copy
+
+Short labels (badges, buttons, card titles, filter options, empty titles) use **Title Case**. Toasts, hints, descriptions, and placeholders use **sentence case**. Full rule: `.cursor/rules/ui-copy-capitalization.mdc`.
+
+Sync status badge labels are defined in `apps/web/src/hooks/use-sync-status.ts` (`Sync Unavailable`, `Connecting…`, `Online & Synced`, etc.).
+
+## shadcn / Radix UI
+
+Web shadcn components use **Radix UI** (`radix-ui`) — not Base UI. Full rule: `.cursor/rules/shadcn-radix-ui.mdc`.
+
+- Import primitives from `@repo/ui/components/*` (Dialog, Popover, AlertDialog, Select, …).
+- Searchable selects: **Popover + Command** — do not reach for Base UI Combobox.
+- Non-Radix primitives only for documented exceptions when Radix blocks the use case.
+
+## Toasts (Sonner)
+
+- **`<AppToaster />`** is mounted once in `apps/web/src/main.tsx` inside `ThemeProvider` (sibling to `<App />`).
+- Fire toasts with `import { toast } from "@/lib/toast.ts"` — never import from `sonner` or the shadcn wrapper directly.
+- Use `toast.success(...)` for successful mutations. Use `toast.error(...)` only when there is no inline form error.
+- Do **not** show a toast for validation errors.
+
+## Desktop (Tauri)
+
+Tauri wraps the same Vite bundle. Follow these UI rules identically — no third design system or rule set.
+
+## Feedback primitive locations
+
+| Primitive | Package | Not in `packages/theme` |
+|---|---|---|
+| `Skeleton` | `@repo/ui` | Theme owns muted/shimmer tokens only |
+| `Spinner` | `@repo/ui` | |
+| `Button` (`loading`) | `@repo/ui` | |
+
+## Guided tours
+
+Dashboard onboarding tours use **React Joyride** in `apps/web` only (not marketing, not mobile). Full rule: [`vite-client-guided-tours.mdc`](./vite-client-guided-tours.mdc) · [docs/manual/18-web-guided-tours.md](../../docs/manual/18-web-guided-tours.md).

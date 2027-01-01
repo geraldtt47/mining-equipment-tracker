@@ -1,0 +1,2 @@
+# Optional marker file (legacy). Prefer Dokploy Trigger Type = tag + empty Watch Paths.
+# See docs/deployment/dokploy-production-setup.md

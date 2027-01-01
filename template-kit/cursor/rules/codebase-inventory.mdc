@@ -1,0 +1,21 @@
+---
+description: "Curated codebase inventory — read order and structural update triggers"
+alwaysApply: true
+---
+
+# Codebase inventory
+
+Curated maps live under [docs/codebase/README.md](../../docs/codebase/README.md). Do not duplicate product API tables in inventory files.
+
+## Agent read order
+
+1. Product summary and architecture docs for context.
+2. [docs/codebase/README.md](../../docs/codebase/README.md) when structure is unfamiliar, then the zone `CODEBASE_INVENTORY.md` you will touch.
+
+## Structural update triggers
+
+Update owning zone `CODEBASE_INVENTORY.md` when adding workspaces, apps, domain packages, major router mounts, or moving Core guide files. Bump `last verified: YYYY-MM-DD` on touched inventory files.
+
+## Depth
+
+L0–L1 for folders and keys; L2 Core guide for control-plane files only; L3 entry symbols as bullets — not per-function catalogs.

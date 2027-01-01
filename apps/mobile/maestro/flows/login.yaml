@@ -1,0 +1,32 @@
+appId: com.assetconmon.tracker
+env:
+  AUTH_EMAIL: ${AUTH_EMAIL}
+  AUTH_PASSWORD: ${AUTH_PASSWORD}
+---
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: "login-email"
+    timeout: 15000
+- tapOn:
+    id: "login-email"
+- inputText: "${AUTH_EMAIL}"
+- tapOn:
+    id: "login-password"
+- inputText: "${AUTH_PASSWORD}"
+- hideKeyboard
+- tapOn:
+    id: "login-submit"
+- extendedWaitUntil:
+    visible:
+      id: "dashboard-loading"
+    optional: true
+    timeout: 3000
+- extendedWaitUntil:
+    notVisible:
+      id: "login-brand"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "assignment-list"
+    timeout: 15000

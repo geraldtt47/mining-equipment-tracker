@@ -1,0 +1,83 @@
+# Project Tech Stack — {{PRODUCT_NAME}}
+
+> Locked technical decisions from grill-me. Do not change without updating preset.
+
+## Preset ID
+
+`presets/{{PRESET_ID}}.ts`
+
+## Topology
+
+| Setting | Value |
+|---------|-------|
+| topology | split \| budget-monolith |
+| databaseProvider | convex \| postgres |
+| billing | domain-payments \| auth-paystack \| auth-stripe \| off |
+| tenancy | single \| multi \| multi-hidden \| invite-only |
+| theme | lyra \| nova \| luma |
+| region | za \| us \| eu |
+
+## Enabled apps
+
+- dashboard
+- marketing
+- mobile
+- (others)
+
+## Payment provider (Track A)
+
+When `billing: domain-payments`:
+
+```bash
+PAYMENTS_PROVIDER=paystack  # paystack | payfast | yoco
+```
+
+## Auth plugins
+
+From preset `auth.plugins`:
+
+- emailAndPassword (required)
+- (optional: twoFactor, passkey, organization, ...)
+
+## Auth mount
+
+| Variable | Value |
+|----------|-------|
+| BETTER_AUTH_URL | |
+| basePath | /api/auth |
+
+## Database
+
+| Provider | Connection |
+|----------|------------|
+| convex | CONVEX_DEPLOYMENT |
+| postgres | DATABASE_URL |
+
+## Observability
+
+| Service | Config |
+|---------|--------|
+| Sentry | SENTRY_DSN |
+| Langfuse | LANGFUSE_HOST, keys |
+| SigNoz OTEL | OTEL_EXPORTER_OTLP_ENDPOINT, OTEL_SERVICE_NAME |
+
+## Product domain package
+
+`packages/{{PRODUCT_SLUG}}-core`
+
+## External services
+
+| Service | Purpose |
+|---------|---------|
+| Paystack | Payments (ZA) |
+| Resend | Email |
+| | |
+
+## Deploy target
+
+- VPS + Dokploy
+- URLs: staging | production
+
+---
+
+Derived from [project-scope.md](./project-scope.md)

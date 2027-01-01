@@ -1,0 +1,14 @@
+---
+description: Pre-commit runs Oxlint and Oxfmt; CI runs ESLint and Prettier checks
+alwaysApply: true
+---
+
+# ESLint pre-commit gate
+
+- Commits run Husky → lint-staged → `bun oxlint --deny-warnings` and `bun oxfmt` on staged files (see `lint-staged.config.js`).
+- Oxlint warnings fail the commit the same as errors (`--deny-warnings` / `.oxlintrc.json` `denyWarnings`).
+- Full CI runs `bun run lint:fast` (whole-repo Oxlint), then Turbo `lint:eslint` and `format:check` (ESLint + Prettier, cached).
+- Prefer fixing lint issues over `--no-verify`. Use `--no-verify` only for documented emergencies.
+- Unused parameters may be prefixed with `_` (matches Oxlint `no-unused-vars` / ESLint `@typescript-eslint/no-unused-vars` `argsIgnorePattern`).
+- For catch clauses, prefer optional catch binding `catch { }` instead of unused catch variables.
+- DDA import rules: mirrored in `.oxlintrc.json` for pre-commit; `import/no-restricted-paths` and security plugins remain ESLint-only in CI (see `eslint.shared.mjs`).

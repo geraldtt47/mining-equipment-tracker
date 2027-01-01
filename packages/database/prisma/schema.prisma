@@ -1,0 +1,431 @@
+generator client {
+  provider               = "prisma-client"
+  output                 = "../generated/prisma"
+  runtime                = "bun"
+  moduleFormat           = "esm"
+  importFileExtension    = "ts"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// ConMon application role (distinct from Better Auth org member role)
+enum AppRole {
+  ADMIN
+  MANAGER
+  ARTISAN
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String
+  email         String    @unique
+  emailVerified Boolean   @default(false)
+  image         String?
+  role          String    @default("user")
+  appRole         AppRole   @default(ARTISAN)
+  canCreateSites  Boolean   @default(false)
+  banned          Boolean   @default(false)
+  banReason       String?
+  banExpires      DateTime?
+  archivedAt      DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  sessions        Session[]
+  accounts        Account[]
+  members         Member[]
+  siteAssignments UserSiteAssignment[]
+  sectionSyncs    UserSectionSync[]
+  inspections     Inspection[]
+  breakdownReports BreakdownReport[]
+  auditLogs       AuditLog[]
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  expiresAt DateTime
+  token     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Account {
+  id                    String    @id @default(cuid())
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+}
+
+model Verification {
+  id         String   @id @default(cuid())
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+}
+
+model Organization {
+  id        String       @id @default(cuid())
+  name      String
+  slug      String       @unique
+  logo      String?
+  metadata  String?
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+  members     Member[]
+  invitations Invitation[]
+  sites       Site[]
+  aiSetting   OrganizationAiSetting?
+  auditLogs   AuditLog[]
+  aiKnowledgeChunks AiKnowledgeChunk[]
+}
+
+model Member {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  userId         String
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role           String
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@unique([organizationId, userId])
+  @@index([userId])
+}
+
+model Invitation {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  email          String
+  role           String
+  status         String       @default("pending")
+  expiresAt      DateTime
+  inviterId      String
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@index([organizationId])
+  @@index([email])
+}
+
+enum CellType {
+  STANDARD
+  MECHANICAL
+  PNEUMATIC
+}
+
+model Site {
+  id             String               @id @default(cuid())
+  name           String
+  slug           String
+  archivedAt     DateTime?
+  organizationId String
+  organization   Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  createdAt      DateTime             @default(now())
+  updatedAt      DateTime             @updatedAt
+  sections       Section[]
+  componentTemplates ComponentTemplate[]
+  assignments    UserSiteAssignment[]
+  notificationSetting SiteNotificationSetting?
+
+  @@unique([organizationId, slug])
+  @@index([organizationId])
+}
+
+model SiteNotificationSetting {
+  id                 String   @id @default(cuid())
+  siteId             String   @unique
+  site               Site     @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  criticalInspection Boolean  @default(true)
+  breakdownSubmitted Boolean  @default(true)
+  everyInspection    Boolean  @default(false)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+}
+
+model Section {
+  id             String               @id @default(cuid())
+  name           String
+  description    String?
+  sortOrder      Int                  @default(0)
+  siteId         String
+  organizationId String
+  site           Site                 @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  createdAt      DateTime             @default(now())
+  updatedAt      DateTime             @updatedAt
+  cells          FlotationCell[]
+  assignments    UserSiteAssignment[]
+  sectionSyncs   UserSectionSync[]
+
+  @@index([siteId])
+  @@index([organizationId])
+}
+
+model FlotationCell {
+  id          String               @id @default(cuid())
+  cellNumber  String
+  cellType    CellType             @default(STANDARD)
+  description String?
+  imageUrl    String?
+  sectionId   String
+  section     Section              @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+  createdAt   DateTime             @default(now())
+  updatedAt   DateTime             @updatedAt
+  assignments       UserSiteAssignment[]
+  inspections       Inspection[]
+  breakdownReports  BreakdownReport[]
+
+  @@unique([sectionId, cellNumber])
+  @@index([sectionId])
+}
+
+model ComponentTemplate {
+  id        String   @id @default(cuid())
+  name      String
+  sortOrder Int      @default(0)
+  siteId    String
+  site      Site     @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  inspectionItems InspectionItem[]
+  inspectionPhotos InspectionPhoto[]
+  breakdownReports BreakdownReport[]
+
+  @@unique([siteId, name])
+  @@index([siteId])
+}
+
+model UserSiteAssignment {
+  id        String         @id @default(cuid())
+  /// Unique even when sectionId/cellId are null (Postgres NULL ≠ NULL in unique indexes).
+  scopeKey  String         @unique
+  userId    String
+  user      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  siteId    String
+  site      Site           @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  sectionId String?
+  section   Section?       @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+  cellId    String?
+  cell      FlotationCell? @relation(fields: [cellId], references: [id], onDelete: Cascade)
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+
+  @@index([userId])
+  @@index([siteId])
+  @@index([sectionId])
+  @@index([cellId])
+}
+
+/// Expanded site-level assignment grants for PowerSync section/cell replication.
+model UserSectionSync {
+  userId    String
+  user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sectionId String
+  section   Section @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+  siteId    String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@id([userId, sectionId])
+  @@index([userId])
+  @@index([siteId])
+}
+
+enum InspectionStatus {
+  DRAFT
+  SUBMITTED
+}
+
+enum InspectionPhotoPhase {
+  BEFORE
+  AFTER
+}
+
+model Inspection {
+  id              String            @id @default(cuid())
+  cellId          String
+  cell            FlotationCell     @relation(fields: [cellId], references: [id], onDelete: Cascade)
+  artisanId       String
+  artisan         User              @relation(fields: [artisanId], references: [id], onDelete: Cascade)
+  organizationId  String
+  inspectionDate  DateTime
+  status          InspectionStatus  @default(DRAFT)
+  /// Server-only pgvector; never synced to PowerSync. Written in Phase 5.
+  embedding       Unsupported("vector(1536)")?
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+  items           InspectionItem[]
+  photos          InspectionPhoto[]
+
+  @@index([cellId])
+  @@index([artisanId])
+  @@index([artisanId, cellId, status])
+  @@index([organizationId])
+  @@index([organizationId, status])
+}
+
+model InspectionItem {
+  id           String             @id @default(cuid())
+  inspectionId String
+  inspection   Inspection         @relation(fields: [inspectionId], references: [id], onDelete: Cascade)
+  componentId  String
+  component    ComponentTemplate  @relation(fields: [componentId], references: [id], onDelete: Restrict)
+  score        Int
+  damageNotes  String?
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
+
+  @@unique([inspectionId, componentId])
+  @@index([inspectionId])
+  @@index([componentId])
+}
+
+model InspectionPhoto {
+  id           String               @id @default(cuid())
+  inspectionId String
+  inspection   Inspection           @relation(fields: [inspectionId], references: [id], onDelete: Cascade)
+  componentId  String
+  component    ComponentTemplate    @relation(fields: [componentId], references: [id], onDelete: Restrict)
+  phase        InspectionPhotoPhase @default(BEFORE)
+  storageKey   String
+  thumbnailKey String?
+  createdAt    DateTime             @default(now())
+  updatedAt    DateTime             @updatedAt
+
+  @@index([inspectionId])
+  @@index([componentId])
+  @@index([inspectionId, componentId, phase])
+}
+
+model BreakdownReport {
+  id                 String              @id @default(cuid())
+  cellId             String
+  cell               FlotationCell       @relation(fields: [cellId], references: [id], onDelete: Cascade)
+  componentId        String?
+  component          ComponentTemplate?  @relation(fields: [componentId], references: [id], onDelete: SetNull)
+  reportedById       String
+  reportedBy         User                @relation(fields: [reportedById], references: [id], onDelete: Cascade)
+  breakdownType      String
+  description        String
+  startedAt          DateTime
+  endedAt            DateTime
+  fitterName         String
+  spareAvailability  String
+  photoKeys          String[]
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+
+  @@index([cellId])
+  @@index([reportedById])
+  @@index([componentId])
+}
+
+enum VectorizationStatus {
+  IDLE
+  QUEUED
+  PROCESSING
+  COMPLETED
+}
+
+enum AuditAction {
+  SITE_CREATED
+  SITE_UPDATED
+  SITE_ARCHIVED
+  USER_INVITED
+  USER_ROLE_CHANGED
+  USER_ARCHIVED
+  USER_RESTORED
+  USER_ACCESS_REVOKED
+  USER_ACCESS_RESTORED
+  ASSIGNMENT_CREATED
+  INSPECTION_SUBMITTED
+  NOTIFICATION_SETTINGS_CHANGED
+  AI_SETTINGS_CHANGED
+  BREAKDOWN_REPORTED
+}
+
+model AuditLog {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  actorId        String?
+  actor          User?        @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  actorName      String
+  action         AuditAction
+  resourceType   String
+  resourceId     String?
+  resourceLabel  String?
+  details        String?
+  ipAddress      String?
+  createdAt      DateTime     @default(now())
+
+  @@index([organizationId, createdAt])
+  @@index([actorId])
+  @@index([action])
+}
+
+model OrganizationAiSetting {
+  id                  String              @id @default(cuid())
+  organizationId      String              @unique
+  organization        Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  aiEnabled           Boolean             @default(true)
+  analysisModel       String              @default("gpt-5-nano")
+  embeddingModel      String              @default("text-embedding-3-small")
+  vectorizationStatus VectorizationStatus @default(IDLE)
+  vectorizationDone   Int                 @default(0)
+  vectorizationTotal  Int?
+  lastVectorizedAt    DateTime?
+  scheduledAt         DateTime?
+  createdAt           DateTime            @default(now())
+  updatedAt           DateTime            @updatedAt
+}
+
+enum AiKnowledgeCategory {
+  SITE_ROSTER
+  CELL_ASSIGNMENT
+}
+
+/// Server-only org knowledge for AI RAG (personnel rosters, cell assignments). Never synced to clients.
+model AiKnowledgeChunk {
+  id             String              @id @default(cuid())
+  organizationId String
+  organization   Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  category       AiKnowledgeCategory
+  title          String
+  body           String              @db.Text
+  /// Idempotent upsert key per org, e.g. site:impala-platinum or cell:440FT01-1
+  sourceKey      String
+  embedding      Unsupported("vector(1536)")?
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
+
+  @@unique([organizationId, sourceKey])
+  @@index([organizationId])
+  @@index([organizationId, category])
+}
+

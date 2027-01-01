@@ -1,0 +1,50 @@
+---
+description: OpenDesign prototype layout in this Turborepo (prototype/ mirrors apps/web and apps/mobile)
+alwaysApply: false
+globs: prototype/**,docs/DESIGN.md,docs/product/design/**
+---
+
+# OpenDesign monorepo prototypes (ConMon)
+
+Root **`prototype/`** holds OpenDesign and other HTML handoff comps. **Stitch remains primary** for mobile/web screen contracts — see [stitch-workflow.mdc](stitch-workflow.mdc) and [docs/DESIGN.md](../../docs/DESIGN.md). Git holds handoff bundles; OpenDesign Cloud / Local Codex runs stay in the OD daemon until synced.
+
+## Directory layout
+
+```
+prototype/
+  README.md
+  _shared/              # bun run prototype:sync-tokens (from @repo/theme)
+  web/                  # mirrors apps/web (1280px)
+  mobile/               # optional HTML; stitch/mobile/DESIGN.md is primary
+  resources/images|video|audio/
+```
+
+**Mirror rule:** `apps/web` → `prototype/web`, `apps/mobile` → `prototype/mobile`. Do not add `prototype/storybook`, `prototype/storybook-native`, or `prototype/api`.
+
+**Desktop / Tauri:** use `prototype/web/` (same viewport as web app).
+
+## Per-app prototype (committed)
+
+- `README.md` — viewport, active theme preset, link to [docs/DESIGN.md](../../docs/DESIGN.md).
+- `index.html` and/or `screens/*.html` importing `../_shared/tokens.css` and `../_shared/fonts.css`.
+- Optional `.od-project.json` — human slug for OpenDesign MCP; not git source of truth.
+- Register screens in [docs/product/design/screen-inventory.md](../../docs/product/design/screen-inventory.md).
+
+Use **semantic CSS variables** from `prototype/_shared/tokens.css`. Do not invent raw hex when tokens exist.
+
+## OpenDesign MCP workflow
+
+1. **Generate / refine:** `collect_brief` when needed → `start_run` in an OD project.
+2. **Sync into repo:** `get_artifact` → write under `prototype/<app>/variations/<slug>/` or `screens/` — do not substitute `write_file` while `start_run` is in flight.
+3. **Poll** `get_run` on a 30–60s cadence until success.
+
+Implementation follows the export gate: prototypes inform code; shipped UI goes to `packages/ui` / `packages/ui-mobile` and Storybook, not pasted into `apps/*`.
+
+## Media and icons
+
+- Images: [stock-images-and-storyset.mdc](stock-images-and-storyset.mdc) — default `projectImagesDir` to `prototype/resources/images/`.
+- Icons: [lucide-icons.mdc](lucide-icons.mdc).
+
+## Cross-links
+
+- Pipeline: [product-design-pipeline.mdc](product-design-pipeline.mdc)

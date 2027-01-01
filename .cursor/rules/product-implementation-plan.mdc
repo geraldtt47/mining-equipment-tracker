@@ -1,0 +1,33 @@
+---
+description: "Keep project-implementation-plan.md task status current when completing phase work"
+globs: "docs/product/**"
+alwaysApply: false
+---
+
+# Product implementation plan
+
+The master executable roadmap is [docs/product/project-implementation-plan.md](../../docs/product/project-implementation-plan.md).
+
+## When to use
+
+- Starting work on any MVP phase (0–7)
+- Implementing API routes, web pages, or workers listed in the plan
+- Completing a numbered task from Backend or Frontend task lists
+
+## Agent obligations
+
+1. **Follow numbered tasks** in the current phase before starting the next phase.
+2. **Update status icons** when completing work: `✅` done, `⚠️` partial, `❌` not started.
+3. **API contracts** in the plan are the source of truth for route paths and RBAC until OpenAPI is added.
+4. **Locked decisions** that outgrow a task note go in `plans/<feature-slug>/decisions.md` — link from the relevant phase section.
+5. After editing paired AI docs (`AGENTS.md`, rules), run `bun run sync:ai-docs`.
+
+## Document hierarchy
+
+| Layer | Path |
+|-------|------|
+| Master plan | `docs/product/project-implementation-plan.md` |
+| Architecture | `docs/product/system-architecture.md` |
+| Feature ADRs | `plans/<slug>/` |
+
+Do not duplicate full API contracts or route tables in `plans/` — link to the master plan instead.

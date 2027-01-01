@@ -1,0 +1,95 @@
+---
+description: Stitch design-to-code workflow for ui and ui-mobile packages
+alwaysApply: false
+globs: ["packages/ui/**", "packages/ui-mobile/**", "docs/DESIGN.md", "stitch/mobile/DESIGN.md", "docs/stitch/DESIGN-FORMAT.md", "docs/stitch/samples/mobile-DESIGN.reference.md"]
+---
+
+# Stitch workflow (hub + DESIGN.md open spec)
+
+Normative format: [Stitch DESIGN.md overview](https://stitch.withgoogle.com/docs/design-md/overview/) · Repo guide: `docs/stitch/DESIGN-FORMAT.md` · Filled sample: `docs/stitch/samples/mobile-DESIGN.reference.md`
+
+- **Hub:** `docs/DESIGN.md` — preset, Stitch project ID, links only.
+- **Mobile Stitch:** `stitch/mobile/DESIGN.md` — YAML front matter + ordered `##` sections inside `STITCH_SPEC_SYNC`, product appendix after `END`.
+
+## Before opening Stitch (mobile)
+
+1. Run `bun run theme:build` with active preset (lyra / nova / luma)
+2. Refresh `<!-- STITCH_SPEC_SYNC:START -->` … `END` in `stitch/mobile/DESIGN.md` from `packages/theme/dist/brand-tokens.json` (YAML colors, typography, rounded, spacing, components + spec sections)
+3. Run **`/grill-me`** before editing the appendix — read `docs/stitch/DESIGN-FORMAT.md` section [Before you edit the appendix](docs/stitch/DESIGN-FORMAT.md#before-you-edit-the-appendix); web dashboard is source of truth for parity
+4. Use `docs/stitch/samples/mobile-DESIGN.reference.md` as structural inspiration when scaffolding a new product file
+5. Fill **Product identity** (display name), **Parity contract**, **User flows**, **Screen specifications**, and **Screen inventory** in the appendix — display name must match hub `docs/DESIGN.md` and YAML `name` before Stitch import
+6. Ensure `docs/DESIGN.md` hub has correct preset and Stitch project ID
+
+## Before opening Stitch (web / desktop)
+
+1. Run `bun run theme:build`
+2. Hub `docs/DESIGN.md` + `brand-tokens.json` for semantic values
+3. Desktop Tauri reuses web — do not design a separate 390px or third system
+
+## Viewport rules
+
+| Target | Stitch canvas width | Export to |
+|--------|---------------------|-----------|
+| Web, marketing, desktop | 1280px | `packages/ui` |
+| Mobile iOS/Android | 390px | `packages/ui-mobile` |
+| Desktop Tauri | **Use web designs** | `packages/ui` |
+
+## Export rules
+
+1. **Never** paste Stitch output directly into `apps/mobile` or `apps/web`
+2. Export to `packages/ui` or `packages/ui-mobile` only
+3. Replace all hardcoded colors with theme token classes
+4. Split screens into primitives + composition
+5. Add `*.stories.tsx` before importing in apps
+6. Run Storybook to verify light + dark mode
+
+## MCP workflow (Cursor) — mobile
+
+```text
+Using stitch/mobile/DESIGN.md (YAML front matter + spec sections + appendix) and frame <FrameName> from Stitch project <ID>:
+1. Generate React Native components in packages/ui-mobile/src/<feature>/
+2. Use Uniwind classes matching tokens-mobile.json
+3. Create *.stories.tsx for Storybook Native
+4. No API calls in presentational exports
+```
+
+Context7 (if schema unclear): library `/llmstxt/michaeljeisner_github_io_stitch-docs-llms_llms-full_txt`, query `DESIGN.md YAML section order`.
+
+## Shadcn alignment
+
+When exporting web components, map to existing Shadcn primitives in `packages/ui` where possible — extend, don't duplicate.
+
+## Lyra-specific (default template)
+
+- `--radius: 0` — no rounded corners unless component requires it
+- `font-mono` for metrics, tables, analytics
+
+## Mobile-specific
+
+- Safe area insets on all full-screen layouts
+- Touch targets minimum 44pt
+- Use `testID` on inputs for Maestro flows; document in appendix screen inventory
+
+## Re-sync after theme change
+
+1. `bun run theme:set --preset nova` (when available)
+2. `bun run theme:build`
+3. Update `STITCH_SPEC_SYNC` block in `stitch/mobile/DESIGN.md`; hub preset in `docs/DESIGN.md` if changed
+4. Re-import design system in Stitch from full mobile DESIGN.md
+5. Re-export only changed screens
+
+## Quality gate
+
+- [ ] Story exists in Storybook / Storybook Native
+- [ ] No raw hex in component files (use tokens)
+- [ ] Headless hooks in domain package, not in Stitch export
+- [ ] Maestro flow covers one path using new screen
+
+## Anti-patterns
+
+- Duplicating mobile YAML or screens in `docs/DESIGN.md`
+- Markdown-only mobile contract without YAML front matter
+- Exporting one design for all platforms without refactor
+- Skipping stories "to save time"
+- Putting API calls in Stitch-generated components
+- Designing desktop as separate visual system

@@ -1,0 +1,60 @@
+---
+description: Reacticx MCP workflow for Expo animations and copy-paste components in @repo/ui-mobile
+alwaysApply: false
+globs: apps/mobile/**,packages/ui-mobile/**
+---
+
+# Mobile animations and motion UI (Reacticx MCP)
+
+- Follow repository-wide naming, readability, and comment rules in `.cursor/rules/code-standards.mdc`.
+- Press feedback on tap targets — **pressto** in [mobile-ui.mdc](./mobile-ui.mdc); this rule covers broader motion and polished UI.
+
+## When to use
+
+Use the **Reacticx MCP** ([docs](https://reacticx.com/docs/mcp)) when adding animations, micro-interactions, animated lists/cards/blocks, or polish that should feel production-grade. Prefer registry components over ad-hoc `Animated` / one-off Reanimated unless no registry fit exists (note why in a brief comment).
+
+| Concern | Use |
+|--------|-----|
+| Press scale / opacity on tap | **pressto** ([mobile-ui.mdc](./mobile-ui.mdc)) |
+| Bottom-anchored sheets (swipe, snap points) | **`@gorhom/bottom-sheet`** via `@repo/ui-mobile` ([mobile-ui.mdc](./mobile-ui.mdc)) — not Reacticx |
+| Transitions, chips, toggles, loaders, decorative motion | **Reacticx** via MCP |
+| Static layout, forms, data shells | `@repo/ui-mobile` + Uniwind + `@repo/theme` |
+
+## MCP setup (agents)
+
+- Server: **Reacticx MCP** (`reacticx` / `user-reacticx`). Team setup: [reacticx.com/docs/mcp](https://reacticx.com/docs/mcp).
+- Call **`get_usage_guide`** once per session before browsing or adding components.
+- Pin **`projectRoot`** to **`packages/ui-mobile`** on tool calls (or MCP `--root`) so writes never land outside the UI package.
+
+## Required workflow
+
+1. **`get_config`** — if no `component.config.json`, run **`init_config`** in `packages/ui-mobile` with `outDir` under `src/components/` (e.g. `src/components/reacticx`), aliases aligned with existing imports and [`src/lib/utils.ts`](../../packages/ui-mobile/src/lib/utils.ts).
+2. **`list_installed_components`** — do not re-add what is already present.
+3. **`list_components`** — filter by category (`micro-interactions`, `molecules`, `organisms`, `blocks`, `primitives`) or name.
+4. **`get_component`**, **`get_component_types`**, **`get_component_example`** — confirm API before copying.
+5. **`add_components`** — `dryRun: true` first, then write; run the returned **`installCommand`** in the correct workspace package (MCP never installs packages).
+6. After **native** dependencies — rebuild (`expo run:ios` / `expo run:android`); Metro restart alone is not enough.
+7. Before **`overwrite: true`** — **`diff_components`** so local edits are not clobbered.
+
+## DDA and export rules
+
+- Copy Reacticx source into **`packages/ui-mobile`** only — **not** into `apps/mobile` (same intent as [stitch-workflow.mdc](./stitch-workflow.mdc) export rules).
+- Apps import from `@repo/ui-mobile`; no API or domain logic inside copied animation components.
+- Replace hardcoded colors with **Uniwind** classes and **`@repo/theme`** tokens after copy.
+- Add **`*.stories.tsx`** in `packages/ui-mobile` for new user-visible animation primitives; verify in Storybook Native when practical.
+
+## Dependency pitfalls (Reacticx)
+
+- Skia: `@shopify/react-native-skia`.
+- Blur: install **`sbaiahmed1/react-native-blur`** — not the npm package named `react-native-blur`.
+
+## Professional UI bar
+
+- Use subtle motion on state changes (loading, success, expand/collapse); avoid stacking competing animations on one control.
+- Pair motion with **pressto** for consistent press handling on custom tap targets.
+- Respect accessibility / reduced-motion behavior exposed by copied components.
+
+## Related MCP rules
+
+- Icons: [lucide-icons.mdc](./lucide-icons.mdc) (`lucide-react-native` in this repo).
+- Library APIs when extending copied source: [context7.mdc](./context7.mdc) (Reanimated, Gesture Handler, etc.).

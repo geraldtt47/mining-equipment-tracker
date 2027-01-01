@@ -1,0 +1,61 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# env files (can opt-in for committing if needed)
+.env*
+!.env.example
+
+# PowerSync JWT PKCS8 backups (never commit; see .env.example)
+*.pem
+secrets/*.pem
+
+# turbo
+.turbo
+
+# test coverage (local + CI artifacts)
+coverage/
+rag-eval-out/
+eval/rag/output/
+
+# graphify (local knowledge graph)
+graphify-out/
+
+# prototype shared tokens (generated — bun run prototype:sync-tokens)
+prototype/_shared/tokens.css
+prototype/_shared/tokens.json
+prototype/_shared/fonts.css
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# typescript
+*.tsbuildinfo
+
+# Prisma v7 generated client
+packages/database/generated
+
+# Playwright
+e2e/playwright-report
+e2e/test-results
+
+# Storybook
+**/storybook-static

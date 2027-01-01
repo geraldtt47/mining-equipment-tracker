@@ -1,0 +1,41 @@
+---
+description: DDA monorepo boundaries — platform vs product packages, database providers, app topology
+alwaysApply: true
+---
+
+# DDA Architecture (template)
+
+Full spec: [docs/architecture/dda-blueprint.md](../../docs/architecture/dda-blueprint.md) · Quick context: [CONTEXT.md](../../CONTEXT.md)
+
+## Package tiers
+
+| Tier | Examples | Rule |
+|------|----------|------|
+| Platform `@repo/*` | auth, database, payments, theme, prisma | Never import product packages |
+| Golden (optional) | projections, knowledge-base | RozeBud extractions |
+| Product `@<name>/core` | trampit, jengr, example | Product tables + headless hooks |
+
+## Golden rules
+
+1. **No dumpster packages** for feature schemas — co-locate Zod in domain/product packages.
+2. **Apps are presentation-only** — no `@repo/prisma`, `convex/react`, or `convex/_generated` in `apps/*`.
+3. **Data access** — `@repo/database/headless` + `@<product>/core/headless`; dual `convex` + `http` config on product hooks.
+4. **Auth** — configure in `@repo/auth` only; apps mount HTTP (`apps/api`, `convex/http`, or budget Next routes).
+5. **Billing** — one checkout system per deploy (`domain-payments` OR one Better Auth billing plugin).
+6. **Scaffold products** — `scaffold:product`; never copy another product's `*-core` package.
+
+## Database provider drives backend shape
+
+| `DATABASE_PROVIDER` | Backend | `apps/api` |
+|---------------------|---------|------------|
+| `convex` | `convex/` functions + crons | **No** |
+| `postgres` | `apps/api` (Hono) + `@repo/prisma` | **Yes** |
+| `budget-monolith` | Next `app/api/v1`, `api/v2` | **No** |
+
+## UI packages
+
+- `@repo/ui` — DOM / Shadcn (web, desktop, marketing)
+- `@repo/ui-mobile` — React Native (Expo)
+- Never mix DOM and native component imports.
+
+After structural changes, update [CONTEXT.md](../../CONTEXT.md) and [AGENTS.md](../../AGENTS.md).

@@ -1,0 +1,40 @@
+{
+  "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.app.tsbuildinfo",
+    "target": "es2023",
+    "lib": ["ES2023", "DOM"],
+    "module": "esnext",
+    "types": ["vite/client"],
+    "skipLibCheck": true,
+
+    /* Bundler mode */
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": true,
+    "moduleDetection": "force",
+    "noEmit": true,
+    "jsx": "react-jsx",
+
+    /* Linting */
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "erasableSyntaxOnly": true,
+    "noFallthroughCasesInSwitch": true,
+    "paths": {
+      "@/*": ["./src/*"],
+      "@repo/shared/*": ["../../packages/shared/src/*"],
+      "@repo/domain-hierarchy/*": ["../../packages/domains/hierarchy/src/*"],
+      "@repo/domain-users/*": ["../../packages/domains/users/src/*"],
+      "@repo/domain-assignments/*": [
+        "../../packages/domains/assignments/src/*"
+      ],
+      "@repo/domain-inspections/*": [
+        "../../packages/domains/inspections/src/*"
+      ],
+      "@repo/domain-ai-analysis/*": ["../../packages/domains/ai-analysis/src/*"]
+    }
+  },
+  "include": ["src"],
+  "exclude": ["src/**/*.test.ts", "src/**/*.test.tsx"]
+}

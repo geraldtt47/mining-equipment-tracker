@@ -1,0 +1,87 @@
+---
+description: Repository-wide coding standards for naming, readability, and code comments
+alwaysApply: true
+---
+
+# Code Standards
+
+## Naming
+
+- MUST use descriptive camelCase names for variables, function parameters, and functions.
+- MUST use domain-specific callback parameter names instead of shortcuts when a clear domain term exists.
+- MUST avoid unclear abbreviations that hide meaning (`msg`, `t`, `u`, `resData`, `sess`, etc.) when a readable alternative exists.
+- SHOULD rename generic temporary variables to intent-revealing names when they live beyond a short expression.
+
+Not Allowed:
+
+```ts
+sessions.map((s) => s.threadId)
+messages.filter((m) => m.role === "user")
+```
+
+Allowed:
+
+```ts
+sessions.map((session) => session.threadId)
+messages.filter((message) => message.role === "user")
+```
+
+Allowed exceptions:
+
+- Short index variables such as `i` or `j` in small, local loops.
+- Established math symbols in numeric code where they improve clarity (`x`, `y`, `n`).
+
+## Simplicity and Readability
+
+- MUST prioritize readability over cleverness.
+- MUST avoid "magic" shortcuts or condensed one-liners that make intent hard to understand.
+- SHOULD break complex expressions into small, named intermediate values.
+- SHOULD keep control flow explicit instead of relying on implicit coercion or side-effect-heavy chaining.
+- SHOULD choose the straightforward implementation when multiple options produce the same result.
+
+Prefer:
+
+```ts
+const isActiveSession = session.status === "active";
+const hasMessages = session.messages.length > 0;
+
+if (isActiveSession && hasMessages) {
+	return session;
+}
+```
+
+Over:
+
+```ts
+return session.status === "active" && session.messages.length && session;
+```
+
+## Comments
+
+- MUST add comments for non-obvious logic, edge cases, business rules, and important side effects.
+- SHOULD explain both what the code is doing and why that approach is required.
+- SHOULD document function intent when it is not immediately clear from the function name and signature.
+- MUST NOT add comments that simply restate obvious code line by line.
+
+Good comment:
+
+```ts
+// Store the thread ID before resetting so we can redirect the user
+// to the newly created thread after the mutation completes.
+const newThreadId = data.threadId;
+form.reset();
+router.push(`/dashboard/chat/${newThreadId}`);
+```
+
+Avoid:
+
+```ts
+// Set newThreadId
+const newThreadId = data.threadId;
+```
+
+## Scope and Adoption
+
+- These standards apply to all existing and new code in this repository.
+- When touching legacy code, update surrounding code toward these standards as part of the same change when practical.
+- During review, readability and naming clarity are release-quality concerns, not optional polish.

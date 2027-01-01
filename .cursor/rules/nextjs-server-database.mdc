@@ -1,0 +1,66 @@
+---
+description: Prisma with pg adapter, data access patterns, and shared Zod schema conventions
+alwaysApply: false
+globs: apps/api/**,packages/database/**,packages/domains/**,packages/shared/**
+---
+
+# Database & Shared Schemas
+
+- Follow repository-wide naming, readability, and comment rules in `.cursor/rules/code-standards.mdc` (Copilot mirror: `.github/instructions/code-standards.instructions.md`).
+
+## Database (Prisma)
+
+- Use the Prisma Client from `@repo/database` — always use the Prisma query builder; never raw SQL.
+- The Prisma schema is in `packages/database/prisma/schema.prisma`. Run migrations from the `packages/database/` directory.
+- `DATABASE_URL` is the database connection string.
+
+```ts
+import { prisma } from "@repo/database";
+
+const sessions = await prisma.session.findMany({
+  where: { userId: user.id },
+  orderBy: { createdAt: "desc" },
+});
+```
+
+## Shared Package Structure (ConMon DDD)
+
+**Domain Zod schemas and services live in `packages/domains/*`.** Cross-cutting primitives (`common`, `roles`, HTTP config) live in `@repo/shared`. Apps import `@repo/domain-*/schemas` in API routes — not `@repo/prisma` from `apps/web` or `apps/mobile`.
+
+| Package | Import path | Use |
+| ------- | ----------- | --- |
+| `@repo/shared` | `@repo/shared/schemas/common`, `./schemas/roles`, `./http` | Shared enums, roles, `apiRequest` |
+| `@repo/domain-hierarchy` | `@repo/domain-hierarchy/schemas` | Sites, sections, cells, templates |
+| `@repo/domain-users` | `@repo/domain-users/schemas` | Users, audit, system settings |
+| `@repo/domain-assignments` | `@repo/domain-assignments/schemas` | Assignments |
+| `@repo/domain-inspections` | `@repo/domain-inspections/schemas` | Inspections, breakdowns |
+| `@repo/domain-ai-analysis` | `@repo/domain-ai-analysis/schemas` | AI settings / query payloads |
+
+```ts
+import { siteCreateSchema } from "@repo/domain-hierarchy/schemas"
+import { prisma } from "@repo/database"
+```
+
+## Zod Schema Conventions
+
+- Define all Zod validation schemas in `packages/schemas/src/` and import them in both form components (client) and route handlers (server).
+- Always call `.trim()` on string fields to strip leading/trailing whitespace before validation.
+- Always enforce reasonable maximum lengths using `.max()` on string fields. Suggested defaults: name 100, email 254, password 128, message/body 20000. Include clear error messages for max violations.
+- Infer TypeScript types from schemas with `z.infer<typeof schema>` — do not write parallel type definitions.
+- Use `z.nativeEnum(...)` for TypeScript enum validation if enums are defined.
+
+## ESLint Compliance
+
+All generated code in `packages/database/`, `packages/schemas/`, and `packages/types/` must comply with the project ESLint config. Key rules:
+
+- **`prefer-destructuring`** (error): destructure properties from objects. `const { id } = record` not `record.id` for standalone variable assignments.
+- **`@typescript-eslint/no-unused-vars`** (warn): remove unused imports and variables. Prefix with `_` if intentionally ignored. For catch clauses, use optional catch binding `catch { }`.
+- **`@typescript-eslint/no-explicit-any`** (error): never use `any` type. Use `Record<string, unknown>` for parsed JSON, `unknown` for opaque values, or a typed interface.
+- **`no-restricted-syntax` — `$queryRawUnsafe` / `$executeRawUnsafe`** (error): never use Prisma raw unsafe methods. Use the Prisma Client query builder or parameterized `$queryRaw` tagged template literals only.
+- **`no-eval` / `no-new-func`** (error): never use `eval()` or `new Function()`.
+
+
+
+
+
+

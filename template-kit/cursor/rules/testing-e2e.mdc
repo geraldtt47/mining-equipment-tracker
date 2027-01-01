@@ -1,0 +1,42 @@
+---
+description: Playwright E2E against a dedicated Postgres test database — write on explicit request only
+alwaysApply: false
+globs: e2e/**
+---
+
+# E2E Tests (Playwright)
+
+Full runbook: [docs/testing/e2e-test-database.md](../../docs/testing/e2e-test-database.md)
+
+## Pyramid role
+
+**Tip of the pyramid (~10%).** Reserve for multi-page journeys that need a real session and real DB state.
+
+## Database isolation (Postgres presets)
+
+- E2E **must** use `{{ENV_TEST_REL}}` `DATABASE_URL` pointing at `{{POSTGRES_TEST_DB}}` — **not** the dev database (`{{POSTGRES_DB}}`).
+- `global-setup` seeds via `.env.test` only; never `apps/*/.env` dev file.
+- Playwright `webServer.env` must pass test `DATABASE_URL` to `{{DEV_COMMAND}}`.
+- Stop dev server on `{{PLAYWRIGHT_BASE_URL}}` before E2E unless `E2E_REUSE_DEV_SERVER=1` and that server uses the test DB.
+
+## Golden modules (`@repo/knowledge-base`, payments webhooks)
+
+- **Unit**: mock repository / provider ports (`bun:test`).
+- **Component**: MSW on API routes (Vitest + RTL).
+- **E2E**: real persistence only when ingest or webhooks are under test; otherwise `page.route` mocks.
+
+KB uploads without test DB isolation pollute the admin sources table.
+
+## When to write E2E
+
+Explicit request only. Copy helpers from `e2e/lib/` before adding new ones.
+
+Typical critical paths (customize per product in `CONTEXT.md`):
+
+1. Login / logout and protected route redirect
+2. Authenticated dashboard access
+3. Domain-specific flows (billing checkout, KB source upload, etc.)
+
+## Convex provider
+
+No `DATABASE_URL` isolation pattern — use a dedicated Convex test deployment; do not run destructive E2E against production or shared staging.

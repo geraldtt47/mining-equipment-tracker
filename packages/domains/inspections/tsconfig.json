@@ -1,0 +1,19 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM"],
+    "jsx": "react-jsx",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "paths": {
+      "@repo/domain-users/schemas": ["../users/src/schemas/index.ts"],
+      "@repo/domain-users/*": ["../users/src/*"],
+      "@repo/domain-hierarchy/*": ["../hierarchy/src/*"],
+      "@repo/shared/*": ["../../shared/src/*"]
+    },
+    "strict": true,
+    "skipLibCheck": true,
+    "noEmit": true
+  },
+  "include": ["src/**/*"]
+}

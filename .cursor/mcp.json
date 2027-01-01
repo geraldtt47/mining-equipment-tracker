@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "fallow": {
+      "command": "bunx",
+      "args": ["--package", "fallow", "fallow-mcp"],
+      "env": {
+        "FALLOW_TIMEOUT_SECS": "300"
+      }
+    }
+  }
+}

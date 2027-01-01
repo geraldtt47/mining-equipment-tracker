@@ -1,0 +1,39 @@
+---
+description: Vite dashboard UI — TanStack Query, forms, headless product hooks
+globs: apps/dashboard/**
+alwaysApply: false
+---
+
+# Vite dashboard (apps/dashboard)
+
+## Data fetching
+
+- Use TanStack Query via `@repo/database/headless` (`useRepositoryQuery`, `useRepositoryMutation`) or product headless hooks (`@{{PRODUCT_PACKAGE}}/headless`).
+- **Never** import `convex/react` or `@repo/api` directly in components — wrap in product headless.
+- **Never** `useEffect` + `useState` for server data; `useState` is fine for local UI state.
+- `isLoading` (query) → `Skeleton` from `@repo/ui`; `isPending` (mutation) → `Button` `loading` + `disabled`.
+
+## Forms
+
+- React Hook Form + Zod (`zodResolver`); schemas from product or `@repo/*` domain packages.
+- On success: toast + optional `form.reset()`; rely on hook invalidation (smart default + `invalidateKeys` when set).
+- Submit: `form.handleSubmit((values) => mutate(values))` with `Button loading={isPending}`.
+
+## API base URL
+
+- When `DATABASE_PROVIDER=postgres`, HTTP paths hit `apps/api` via `@repo/api` inside headless layer only.
+- When `DATABASE_PROVIDER=convex`, queries use Convex adapter inside `@repo/database/headless`.
+
+## UI
+
+- Import primitives from `@repo/ui` when available; local components only for product-specific layouts.
+- Feedback primitives: `Skeleton`, `Spinner`, `Button.loading` from `@repo/ui` — tokens from `@repo/theme`, not React in theme package.
+- Small forms (≤3–5 fields): `Dialog`; graduate to full screen/route when forms grow.
+- Desktop (Tauri): same rules — loads the same Vite bundle.
+- Guided tours (React Joyride): [docs/manual/18-web-guided-tours.md](../../docs/manual/18-web-guided-tours.md) and `vite-client-guided-tours` rule when present.
+
+## Mobile sibling
+
+Safe-area screens, `Sheet` for small forms — see `mobile-*` rules and [docs/manual/11-loading-and-feedback-states.md](../../docs/manual/11-loading-and-feedback-states.md).
+
+Follow `code-standards` and `dda-architecture`.

@@ -1,0 +1,13 @@
+---
+description: Sablier on Dokploy — app (+ api if split); not db or powersync
+globs: compose/**
+alwaysApply: false
+---
+
+# Dokploy Sablier (ConMon)
+
+Sablier labels on **`app`** in `docker-compose.prod.yml` and `docker-compose.development.yml`. If the stack has a separate Traefik **`api`** service, label it too (same `sablier.group` as Contralysis `web` + `api`). Do **not** label `db`, `powersync`, or `powersync-db-init`.
+
+Groups: `asset-conmon-production`, `asset-conmon-development`. `sessionDuration`: 15m.
+
+See [docs/deployment/sablier-dokploy.md](../../docs/deployment/sablier-dokploy.md) and user global `dokploy-sablier-deployment.mdc`.

@@ -1,0 +1,6 @@
+#!/bin/sh
+set -e
+# Run migrations from the API package; adjust path if your Prisma schema lives elsewhere.
+cd /app/apps/api
+bunx prisma migrate deploy
+exec "$@"

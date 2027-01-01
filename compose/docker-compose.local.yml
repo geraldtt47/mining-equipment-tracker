@@ -1,0 +1,105 @@
+# Local development: publish ports + Mailpit + MinIO
+# Infra only (apps on host): bun run docker:infra:up
+
+services:
+  app:
+    ports:
+      - "3000:3000"
+
+  db:
+    ports:
+      - "5434:5432"
+
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: conmon-mailpit
+    restart: unless-stopped
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+
+  minio:
+    # Official minio/minio removed from Docker Hub; pgsty/silo is S3-compatible with same MINIO_* env and data layout.
+    image: ${MINIO_SERVER_IMAGE:-docker.io/pgsty/silo:RELEASE.2026-09-16T00-00-00Z@sha256:635197cb9f36d01bee221d34d1c7d7960f6a95c48b0b6c01d99cd13bdae51a46}
+    container_name: conmon-minio
+    restart: unless-stopped
+    networks:
+      - default
+    command: server /data --console-address ":9001"
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ACCESS_KEY:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${MINIO_SECRET_KEY:-minioadminpassword}
+      # Community MinIO uses global CORS (bucket-level mc cors set is AIStor-only).
+      MINIO_API_CORS_ALLOW_ORIGIN: "http://localhost:5173,http://127.0.0.1:5173,http://staging-app.mydomain.com"
+    volumes:
+      - minio_data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  minio-init:
+    image: ${MINIO_MC_IMAGE:-docker.io/pgsty/mc:RELEASE.2026-09-16T00-00-00Z}
+    depends_on:
+      minio:
+        condition: service_healthy
+    networks:
+      - default
+    entrypoint: >
+      /bin/sh -c "
+      /usr/bin/mc alias set local_s3 http://minio:9000 $$MINIO_ACCESS_KEY $$MINIO_SECRET_KEY;
+      /usr/bin/mc mb --ignore-existing local_s3/$$MINIO_BUCKET_NAME;
+      /usr/bin/mc anonymous set download local_s3/$$MINIO_BUCKET_NAME/seed;
+      echo MinIO bucket $$MINIO_BUCKET_NAME ready with public seed prefix;
+      "
+    environment:
+      MINIO_ACCESS_KEY: ${MINIO_ACCESS_KEY:-minioadmin}
+      MINIO_SECRET_KEY: ${MINIO_SECRET_KEY:-minioadminpassword}
+      MINIO_BUCKET_NAME: ${MINIO_BUCKET_NAME:-conmon-inspections}
+
+  powersync:
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "8080:8080"
+    # Cap local restarts so a fatal config/DB error does not spin forever.
+    restart: on-failure:5
+    # Repeat the full env map — some Compose merges replace `environment` instead of merging keys.
+    environment:
+      POWERSYNC_CONFIG_PATH: /config/config.yaml
+      PS_SOURCE_URI: "postgresql://${POSTGRES_USER:-conmon}:${POSTGRES_PASSWORD:-conmon_dev_password}@db:5432/${POSTGRES_DB:-conmon_db}"
+      PS_STORAGE_URI: "postgresql://${POSTGRES_USER:-conmon}:${POSTGRES_PASSWORD:-conmon_dev_password}@db:5432/powersync"
+      PS_JWKS_URI: "${PS_JWKS_URI:-http://host.docker.internal:3000/api/powersync/keys}"
+      PS_AUTH_AUD: "${PS_AUTH_AUD:-powersync}"
+
+  # Opt-in: set LOCALSTACK_ENABLED=true in root .env — docker:infra:up passes --profile localstack
+  localstack:
+    profiles: ["localstack"]
+    image: ${LOCALSTACK_IMAGE:-docker.io/localstack/localstack:4.11.1}
+    container_name: conmon-localstack
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${LOCALSTACK_HOST_PORT:-4566}:4566"
+    environment:
+      SERVICES: ${LOCALSTACK_SERVICES:-s3,sqs,sns,lambda,dynamodb,secretsmanager}
+      DEBUG: ${LOCALSTACK_DEBUG:-0}
+      PERSISTENCE: ${LOCALSTACK_PERSISTENCE:-1}
+      # LocalStack expects these defaults for AWS SDK / CDK against the gateway.
+      AWS_DEFAULT_REGION: ${AWS_DEFAULT_REGION:-us-east-1}
+    volumes:
+      - localstack_data:/var/lib/localstack
+      - /var/run/docker.sock:/var/run/docker.sock
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:4566/_localstack/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+
+volumes:
+  minio_data:
+  localstack_data:

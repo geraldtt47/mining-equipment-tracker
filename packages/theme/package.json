@@ -1,0 +1,38 @@
+{
+  "name": "@repo/theme",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "bun run ./scripts/compile-theme.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./vars.css": "./dist/vars.css",
+    "./fonts.css": "./dist/fonts.css",
+    "./tailwind-theme.css": "./dist/tailwind-theme.css",
+    "./dist/vars.css": "./dist/vars.css",
+    "./dist/fonts.css": "./dist/fonts.css",
+    "./dist/tailwind-theme.css": "./dist/tailwind-theme.css",
+    "./dist/tokens-mobile.json": "./dist/tokens-mobile.json",
+    "./dist/brand-tokens.json": "./dist/brand-tokens.json",
+    "./dist/theme-mobile.css": "./dist/theme-mobile.css"
+  },
+  "dependencies": {
+    "@fontsource-variable/figtree": "^5.3.0",
+    "@fontsource-variable/geist": "^5.3.0",
+    "@fontsource-variable/inter": "^5.3.0",
+    "@fontsource-variable/jetbrains-mono": "^5.3.0",
+    "@fontsource-variable/noto-sans": "^5.3.0",
+    "@fontsource-variable/outfit": "^5.3.0",
+    "@fontsource-variable/playfair-display": "^5.3.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24",
+    "typescript": "~6"
+  }
+}

@@ -1,0 +1,99 @@
+---
+description: Better Auth setup, session handling, and environment variable conventions for the Next.js web app
+alwaysApply: false
+globs: apps/web/lib/**,apps/web/app/**,apps/web/middleware.ts
+---
+
+# Authentication & Configuration
+
+- Follow repository-wide naming, readability, and comment rules in `.cursor/rules/code-standards.mdc` (Copilot mirror: `.github/instructions/code-standards.instructions.md`).
+
+## Architecture Overview
+
+Authentication is **centralized in `@packages/auth`** — a shared workspace package that provides a single source of truth for authentication configuration across web and mobile apps. This approach eliminates duplication and ensures consistent auth patterns across the monorepo.
+
+- **Shared package** (`@repo/auth`): Platform-agnostic server initialization, client creation, and configuration
+- **Web app** (`apps/web/lib/auth*.ts`): Re-exports shared package + adds Next.js-specific middleware functions
+- **Mobile app** (future): Will use `@repo/auth` with custom session access patterns
+
+See [`packages/auth/README.md`](../../../../packages/auth/README.md) for complete API documentation, or [`packages/auth/MOBILE_SETUP.md`](../../../../packages/auth/MOBILE_SETUP.md) for mobile integration planning.
+
+## Better Auth Setup
+
+- Better Auth handles all auth routes at `/api/auth/*` via the Next.js route handler in `apps/web/app/api/auth/[...all]/route.ts`.
+- Sessions are stored in the PostgreSQL database — no JWT is used.
+- **Server-side session access**: use `auth()` from `@/lib/auth` in server components, server actions, and API route handlers.
+- **Client-side session access**: use `authClient.useSession()` from `@/lib/auth-client` in client components.
+- **Middleware**: `apps/web/lib/auth-middleware.ts` protects routes using Next.js `next/headers`. Use `getSession()` or `requireAuth()` for session validation.
+
+```ts
+// Server component / API route — get session server-side
+import { auth } from "@/lib/auth";
+
+const session = await auth();
+if (!session) redirect("/login");
+const { user } = session;
+```
+
+```tsx
+// Client component — get session client-side
+"use client";
+import { authClient } from "@/lib/auth-client";
+
+const { data: session } = authClient.useSession();
+```
+
+## Session Access Patterns
+
+The web app provides three ways to access sessions depending on context:
+
+### 1. Server Components & API Routes
+Use `auth()` from `@/lib/auth` (platform-agnostic):
+```ts
+import { auth } from "@/lib/auth";
+const session = await auth();
+```
+
+### 2. Middleware & Route Protection
+Use `getSession()`, `requireAuth()`, or `requireRole()` from `@/lib/auth` (Next.js-specific):
+```ts
+import { getSession, requireAuth } from "@/lib/auth";
+
+// In middleware:
+const session = await getSession();
+if (!session) return unauthorized();
+
+// In route guards:
+await requireAuth(); // Throws if no session
+await requireRole("ADMIN"); // Throws if not admin
+```
+
+### 3. Client Components
+Use `authClient.useSession()` from `@/lib/auth-client`:
+```tsx
+"use client";
+import { authClient } from "@/lib/auth-client";
+const { data: session } = authClient.useSession();
+```
+
+## Database Models (Better Auth schema)
+
+The Better Auth Prisma models in `packages/database/prisma/schema.prisma` follow these conventions:
+- `User` — core identity; no password field (password stored in `Account`).
+- `Session` — uses `token` + `expiresAt` fields (not `sessionToken`).
+- `Account` — uses `accountId` + `providerId` fields (not `provider`/`providerAccount`). Holds hashed passwords for credential logins.
+
+Do **not** rename or restructure these fields — Better Auth relies on their exact shape.
+
+## Environment Variables
+
+- Required vars: `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `DATABASE_URL`, `OPENAI_API_KEY`.
+- **Never hardcode** secrets or credentials in source code — always read from `process.env`.
+- All required env vars are documented in `apps/web/.env.example`. Keep that file up to date when adding new env vars.
+- `apps/web/.env` is gitignored — do not commit it.
+
+
+
+
+
+

@@ -1,0 +1,5 @@
+@import "tailwindcss";
+@import "uniwind";
+@import "@repo/ui-mobile/global.css";
+
+@source "./app/**/*.{ts,tsx}";

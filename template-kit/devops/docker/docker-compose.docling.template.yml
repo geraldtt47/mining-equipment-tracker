@@ -1,0 +1,38 @@
+# Opt-in Docling Serve overlay for high-quality PDF/DOCX conversion.
+# Not part of the default docker-compose stack — use when
+# DOCUMENT_EXTRACTION_PROVIDER=docling.
+#
+# Usage (from repo root):
+#   export DOCLING_SERVE_API_KEY="$(openssl rand -hex 32)"
+#   docker compose -f template-kit/devops/docker/docker-compose.docling.template.yml up -d
+#
+# Then in apps/web/.env:
+#   DOCUMENT_EXTRACTION_PROVIDER=docling
+#   DOCLING_SERVE_URL=http://localhost:5001
+#   DOCLING_SERVE_API_KEY=<same value>
+
+services:
+  docling-serve:
+    image: quay.io/docling-project/docling-serve-cpu
+    ports:
+      - "5001:5001"
+    environment:
+      DOCLING_SERVE_ENABLE_UI: "false"
+      DOCLING_SERVE_ARTIFACTS_DIR: /data/artifacts
+      DOCLING_SERVE_WORKERS: "2"
+      DOCLING_SERVE_MAX_FILE_SIZE: "26214400"
+      # Required — clients must send X-Api-Key with this value
+      DOCLING_SERVE_API_KEY: ${DOCLING_SERVE_API_KEY:?Set DOCLING_SERVE_API_KEY}
+    volumes:
+      - docling_data:/data
+      - docling_models:/root/.cache/docling
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5001/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+volumes:
+  docling_data:
+  docling_models:

@@ -1,0 +1,148 @@
+---
+description: Multi-step forms with Formity, React Hook Form, Zod in @repo/domain-*, and @repo/ui fields (web only)
+alwaysApply: false
+globs: apps/web/**
+---
+
+# Multi-step forms (Formity + RHF + Zod)
+
+**Full playbook:** [docs/manual/19-multi-step-forms.md](../../docs/manual/19-multi-step-forms.md) · [Formity docs](https://formity.app/docs/getting-started/tutorial)
+
+**Single-step forms:** [vite-client-forms.mdc](./vite-client-forms.mdc)
+
+## Scope
+
+- **Use:** `apps/web` (and Tauri desktop — same bundle) when the UX has **2+ navigable steps** (Back/Next, progress) **or** conditional branching / dynamic steps.
+- **Do not use:** Single-screen forms with sections only (plain RHF). Mobile (`apps/mobile`) — see `mobile-forms.mdc` (no Formity on RN).
+
+## Stack
+
+| Layer | Choice |
+|-------|--------|
+| Flow engine | `@formity/react` — install in **`apps/web` only** (not `@repo/ui`, not core) |
+| Per-step fields | `react-hook-form` + `@hookform/resolvers/zod` |
+| Schemas | `@repo/domain-*/schemas` — per-step Zod + final output / API payload |
+| UI | `@repo/ui` `Field`, `FieldLabel`, `FieldError`, `Input`, `Select`, `Button`, etc. (Radix shadcn — see `shadcn-radix-ui.mdc`) |
+| Submit | `@repo/domain-*/schemas/headless` mutations or page-owned `useMutation` in `onReturn` |
+
+Do **not** port Formity’s tutorial `Form` component or `content[]` field DSL. Each step `render` builds ConMon field markup like [`login-form.tsx`](../../apps/web/src/components/login-form.tsx).
+
+## When Formity vs plain RHF
+
+| Pattern | Use |
+|---------|-----|
+| One screen, ≤ few fields, `Dialog` | Plain RHF — `vite-client-forms.mdc` |
+| Tabs or stacked sections **without** step navigation | Plain RHF |
+| 2+ steps with Back/Next (linear wizard) | Formity |
+| Branching, loops, dynamic step count | Formity |
+
+## File layout
+
+Feature-colocated under `apps/web/src/components/<feature>/`:
+
+- `<feature>-flow.tsx` — `Schema` type, `flow` array, `<Formity />` mount
+- Optional `steps/` or `modules/` for large flows (Formity [modules guide](https://formity.app/docs/guides/using-modules))
+- Page route owns chrome (title, progress, layout) — see `vite-client-ui.mdc`
+
+## Typing and flow shape
+
+- Define `Schema` with `struct: [ s.Form<...>, s.Condition<...>, s.Return<...>, ... ]`.
+- Export `flow: Flow<Schema>`; pass `onReturn` to receive typed `ReturnOutput<Schema>`.
+- Use `s.Condition` for branches; `s.Return` to shape the payload before API submit.
+- For very long flows, split into `Module` arrays and compose (Job Application pattern).
+
+## Per-step render pattern
+
+```tsx
+import { zodResolver } from "@hookform/resolvers/zod"
+import { useForm } from "react-hook-form"
+import { type Flow, Formity, type OnReturn, type s } from "@formity/react"
+import { onboardingStepOneSchema, type OnboardingStepOneValues } from "@repo/domain-*/schemas"
+import { Button } from "@repo/ui/components/button"
+import { Field, FieldError, FieldGroup, FieldLabel } from "@repo/ui/components/field"
+import { Input } from "@repo/ui/components/input"
+
+// Inside flow[n].form.render({ fields, back, next }):
+function StepOne({
+  fields,
+  back,
+  next,
+}: {
+  fields: OnboardingStepOneValues
+  back: (() => void) | null
+  next: (values: OnboardingStepOneValues) => void
+}) {
+  const form = useForm<OnboardingStepOneValues>({
+    defaultValues: fields,
+    resolver: zodResolver(onboardingStepOneSchema),
+  })
+
+  function handleNext(values: OnboardingStepOneValues) {
+    next(values)
+  }
+
+  return (
+    <form onSubmit={form.handleSubmit(handleNext)}>
+      <FieldGroup>
+        <Field>
+          <FieldLabel>Site name</FieldLabel>
+          <Input {...form.register("siteName")} />
+          <FieldError errors={[form.formState.errors.siteName]} />
+        </Field>
+      </FieldGroup>
+      <div className="flex gap-2">
+        {back ? (
+          <Button type="button" variant="outline" onClick={back}>
+            Back
+          </Button>
+        ) : null}
+        <Button type="submit" disabled={form.formState.isSubmitting}>
+          Next
+        </Button>
+      </div>
+    </form>
+  )
+}
+```
+
+- Pass Formity `fields` as RHF `defaultValues` when revisiting a step.
+- Validate **only the current step** with that step’s Zod schema in the owning `@repo/domain-*` package.
+- Do not show toasts for validation errors; use `FieldError`.
+
+## Submission (`onReturn`)
+
+- Map `ReturnOutput<Schema>` to the core output schema / mutation input.
+- Use headless hooks from `@repo/domain-*/schemas/headless` when one exists; otherwise `useMutation` on the page with the same rules as `vite-client-forms.mdc` (invalidate queries, `toast.success`, no toast on validation).
+- Do not reset user input on validation failure mid-flow — Formity retains step values.
+
+## Container (UI chrome)
+
+| Scenario | Container |
+|----------|-----------|
+| Multi-step wizard | **Full route / page** — not a cramped `Dialog` |
+| ≤3–5 fields, one step | `Dialog` — plain RHF |
+
+Optional: step indicator (`Progress` or stepper) on the page shell; keep flow logic in the feature component.
+
+## Formity example catalog (pattern references)
+
+Study [formity.app](https://formity.app) live demos — adapt flow **structure**, not their tutorial UI:
+
+| Demo | ConMon-style use | Primitives |
+|------|------------------|------------|
+| Onboarding Flow | Post sign-up personalization | Linear `s.Form`, light `s.Condition` |
+| Setup Flow | Org / site configuration | Multiple `s.Form`, `params` for status |
+| Job Application Flow | Long inspection / intake wizards | Many steps, `Module` splits |
+| Checkout Flow | Review → confirm → submit | Summary step + `s.Return` before API |
+| AI Form Builder Flow | Dynamic questionnaires | `s.Loop` / dynamic steps; Zod still in the owning `@repo/domain-*` package |
+
+## Anti-patterns
+
+- Installing `@formity/react` in `@repo/ui` or `@repo/domain-*/schemas`
+- Defining Zod in `apps/web` for flows that submit to the API (belongs in the owning `@repo/domain-*` package)
+- Using tab panels as fake steps without Formity (no shared progress / back stack)
+- Embedding a full multi-step wizard inside `Dialog` without a design exception
+
+## Context7
+
+Library docs: Context7 `/websites/formity_app` or `/martiserra99/formity`.

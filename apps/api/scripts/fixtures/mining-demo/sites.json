@@ -1,0 +1,376 @@
+{
+  "siteSlugs": [
+    "valterra-platinum",
+    "impala-platinum",
+    "sibanye-stillwater",
+    "northam-platinum"
+  ],
+  "sites": [
+    {
+      "name": "Valterra Platinum",
+      "slug": "valterra-platinum",
+      "managerEmail": "thabo.mokoena@mining-demo.example.com",
+      "inspectionsPerCell": 6,
+      "sections": [
+        {
+          "name": "A SECTION",
+          "artisanEmails": [
+            "bongani.khumalo@mining-demo.example.com",
+            "nomsa.ndlovu@mining-demo.example.com"
+          ],
+          "cells": [
+            {
+              "cellNumber": "438FT02-3",
+              "cellType": "STANDARD",
+              "heroImageFile": "standard-flotation-cell.jpg"
+            },
+            {
+              "cellNumber": "438FT02-4",
+              "cellType": "STANDARD",
+              "heroImageFile": "standard-flotation-cell.jpg"
+            },
+            {
+              "cellNumber": "438FT03",
+              "cellType": "STANDARD",
+              "heroImageFile": "standard-flotation-cell.jpg"
+            },
+            {
+              "cellNumber": "438FT04",
+              "cellType": "MECHANICAL",
+              "heroImageFile": "mechanical-flotation-cell.jpg"
+            },
+            {
+              "cellNumber": "440FT01-1",
+              "cellType": "STANDARD",
+              "heroImageFile": "standard-flotation-cell.jpg"
+            },
+            {
+              "cellNumber": "440FT01-3",
+              "cellType": "STANDARD",
+              "heroImageFile": "standard-flotation-cell.jpg"
+            },
+            {
+              "cellNumber": "440FT01-4",
+              "cellType": "MECHANICAL",
+              "heroImageFile": "mechanical-flotation-cell.jpg"
+            },
+            {
+              "cellNumber": "440FT01-6",
+              "cellType": "STANDARD",
+              "heroImageFile": "standard-flotation-cell.jpg"
+            }
+          ]
+        },
+        {
+          "name": "B SECTION",
+          "artisanEmails": ["mandla.zulu@mining-demo.example.com"],
+          "cells": [
+            {
+              "cellNumber": "440FT21-1",
+              "cellType": "STANDARD",
+              "heroImageFile": "standard-flotation-cell.jpg"
+            },
+            {
+              "cellNumber": "440FT21-3",
+              "cellType": "PNEUMATIC",
+              "heroImageFile": "pneumatic-flotation-cell.jpg"
+            },
+            {
+              "cellNumber": "440FT23-1",
+              "cellType": "STANDARD",
+              "heroImageFile": "standard-flotation-cell.jpg"
+            },
+            {
+              "cellNumber": "440FT23-2",
+              "cellType": "MECHANICAL",
+              "heroImageFile": "mechanical-flotation-cell.jpg"
+            },
+            {
+              "cellNumber": "440FT23-3",
+              "cellType": "STANDARD",
+              "heroImageFile": "standard-flotation-cell.jpg"
+            },
+            {
+              "cellNumber": "440FT24-1",
+              "cellType": "PNEUMATIC",
+              "heroImageFile": "pneumatic-flotation-cell.jpg"
+            },
+            {
+              "cellNumber": "440FT24-3",
+              "cellType": "STANDARD",
+              "heroImageFile": "standard-flotation-cell.jpg"
+            },
+            {
+              "cellNumber": "440FT25-1",
+              "cellType": "STANDARD",
+              "heroImageFile": "standard-flotation-cell.jpg"
+            }
+          ]
+        },
+        {
+          "name": "C SECTION",
+          "artisanEmails": ["zanele.mthembu@mining-demo.example.com"],
+          "cells": [
+            {
+              "cellNumber": "440FT26-1",
+              "cellType": "MECHANICAL",
+              "heroImageFile": "mechanical-flotation-cell.jpg"
+            },
+            {
+              "cellNumber": "440FT26-3",
+              "cellType": "STANDARD",
+              "heroImageFile": "standard-flotation-cell.jpg"
+            },
+            {
+              "cellNumber": "440FT27-1",
+              "cellType": "STANDARD",
+              "heroImageFile": "standard-flotation-cell.jpg"
+            },
+            {
+              "cellNumber": "440FT27-3",
+              "cellType": "PNEUMATIC",
+              "heroImageFile": "pneumatic-flotation-cell.jpg"
+            },
+            {
+              "cellNumber": "440FT30-1",
+              "cellType": "STANDARD",
+              "heroImageFile": "standard-flotation-cell.jpg"
+            },
+            {
+              "cellNumber": "440FT30-2",
+              "cellType": "STANDARD",
+              "heroImageFile": "standard-flotation-cell.jpg"
+            },
+            {
+              "cellNumber": "440FT30-3",
+              "cellType": "MECHANICAL",
+              "heroImageFile": "mechanical-flotation-cell.jpg"
+            },
+            {
+              "cellNumber": "440FT30-4",
+              "cellType": "STANDARD",
+              "heroImageFile": "standard-flotation-cell.jpg"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Impala Platinum",
+      "slug": "impala-platinum",
+      "managerEmail": "thabo.mokoena@mining-demo.example.com",
+      "inspectionsPerCell": 8,
+      "sections": [
+        {
+          "name": "A SECTION",
+          "artisanEmails": ["sipho.mahlangu@mining-demo.example.com"],
+          "cells": [
+            {
+              "cellNumber": "438FT03",
+              "cellType": "STANDARD",
+              "heroImageFile": "standard-flotation-cell.jpg"
+            },
+            {
+              "cellNumber": "438FT04",
+              "cellType": "MECHANICAL",
+              "heroImageFile": "mechanical-flotation-cell.jpg"
+            },
+            {
+              "cellNumber": "440FT01-1",
+              "cellType": "STANDARD",
+              "heroImageFile": "standard-flotation-cell.jpg"
+            },
+            {
+              "cellNumber": "440FT06-1",
+              "cellType": "PNEUMATIC",
+              "heroImageFile": "pneumatic-flotation-cell.jpg"
+            }
+          ]
+        },
+        {
+          "name": "B SECTION",
+          "artisanEmails": ["ayanda.cele@mining-demo.example.com"],
+          "cells": [
+            {
+              "cellNumber": "440FT21-1",
+              "cellType": "STANDARD",
+              "heroImageFile": "standard-flotation-cell.jpg"
+            },
+            {
+              "cellNumber": "440FT23-1",
+              "cellType": "STANDARD",
+              "heroImageFile": "standard-flotation-cell.jpg"
+            },
+            {
+              "cellNumber": "440FT25-1",
+              "cellType": "MECHANICAL",
+              "heroImageFile": "mechanical-flotation-cell.jpg"
+            },
+            {
+              "cellNumber": "440FT27-1",
+              "cellType": "STANDARD",
+              "heroImageFile": "standard-flotation-cell.jpg"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sibanye-Stillwater",
+      "slug": "sibanye-stillwater",
+      "managerEmail": "lerato.nkosi@mining-demo.example.com",
+      "inspectionsPerCell": 8,
+      "sections": [
+        {
+          "name": "A SECTION",
+          "artisanEmails": [
+            "karabo.molefe@mining-demo.example.com",
+            "thandiwe.sithole@mining-demo.example.com"
+          ],
+          "cells": [
+            {
+              "cellNumber": "438FT02-3",
+              "cellType": "STANDARD",
+              "heroImageFile": "standard-flotation-cell.jpg"
+            },
+            {
+              "cellNumber": "438FT02-4",
+              "cellType": "STANDARD",
+              "heroImageFile": "standard-flotation-cell.jpg"
+            },
+            {
+              "cellNumber": "438FT03",
+              "cellType": "MECHANICAL",
+              "heroImageFile": "mechanical-flotation-cell.jpg"
+            },
+            {
+              "cellNumber": "440FT01-1",
+              "cellType": "STANDARD",
+              "heroImageFile": "standard-flotation-cell.jpg"
+            },
+            {
+              "cellNumber": "440FT01-3",
+              "cellType": "PNEUMATIC",
+              "heroImageFile": "pneumatic-flotation-cell.jpg"
+            },
+            {
+              "cellNumber": "440FT06-1",
+              "cellType": "STANDARD",
+              "heroImageFile": "standard-flotation-cell.jpg"
+            },
+            {
+              "cellNumber": "440FT21-1",
+              "cellType": "STANDARD",
+              "heroImageFile": "standard-flotation-cell.jpg"
+            },
+            {
+              "cellNumber": "440FT23-1",
+              "cellType": "MECHANICAL",
+              "heroImageFile": "mechanical-flotation-cell.jpg"
+            },
+            {
+              "cellNumber": "440FT25-1",
+              "cellType": "STANDARD",
+              "heroImageFile": "standard-flotation-cell.jpg"
+            },
+            {
+              "cellNumber": "440FT26-1",
+              "cellType": "PNEUMATIC",
+              "heroImageFile": "pneumatic-flotation-cell.jpg"
+            },
+            {
+              "cellNumber": "440FT30-1",
+              "cellType": "STANDARD",
+              "heroImageFile": "standard-flotation-cell.jpg"
+            },
+            {
+              "cellNumber": "440FT30-3",
+              "cellType": "STANDARD",
+              "heroImageFile": "standard-flotation-cell.jpg"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Northam Platinum",
+      "slug": "northam-platinum",
+      "managerEmail": "sizwe.dlamini@mining-demo.example.com",
+      "inspectionsPerCell": 8,
+      "sections": [
+        {
+          "name": "A SECTION",
+          "artisanEmails": ["bongani.khumalo@mining-demo.example.com"],
+          "cells": [
+            {
+              "cellNumber": "440FT01-4",
+              "cellType": "STANDARD",
+              "heroImageFile": "standard-flotation-cell.jpg"
+            },
+            {
+              "cellNumber": "440FT02-3",
+              "cellType": "MECHANICAL",
+              "heroImageFile": "mechanical-flotation-cell.jpg"
+            },
+            {
+              "cellNumber": "440FT06-2",
+              "cellType": "STANDARD",
+              "heroImageFile": "standard-flotation-cell.jpg"
+            },
+            {
+              "cellNumber": "440FT21-3",
+              "cellType": "PNEUMATIC",
+              "heroImageFile": "pneumatic-flotation-cell.jpg"
+            },
+            {
+              "cellNumber": "440FT24-3",
+              "cellType": "STANDARD",
+              "heroImageFile": "standard-flotation-cell.jpg"
+            },
+            {
+              "cellNumber": "440FT27-3",
+              "cellType": "STANDARD",
+              "heroImageFile": "standard-flotation-cell.jpg"
+            }
+          ]
+        },
+        {
+          "name": "B SECTION",
+          "artisanEmails": ["nomsa.ndlovu@mining-demo.example.com"],
+          "cells": [
+            {
+              "cellNumber": "440FT23-2",
+              "cellType": "STANDARD",
+              "heroImageFile": "standard-flotation-cell.jpg"
+            },
+            {
+              "cellNumber": "440FT25-3",
+              "cellType": "MECHANICAL",
+              "heroImageFile": "mechanical-flotation-cell.jpg"
+            },
+            {
+              "cellNumber": "440FT26-3",
+              "cellType": "STANDARD",
+              "heroImageFile": "standard-flotation-cell.jpg"
+            },
+            {
+              "cellNumber": "440FT30-2",
+              "cellType": "PNEUMATIC",
+              "heroImageFile": "pneumatic-flotation-cell.jpg"
+            },
+            {
+              "cellNumber": "440FT30-4",
+              "cellType": "STANDARD",
+              "heroImageFile": "standard-flotation-cell.jpg"
+            },
+            {
+              "cellNumber": "440F26-3",
+              "cellType": "MECHANICAL",
+              "heroImageFile": "mechanical-flotation-cell.jpg"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

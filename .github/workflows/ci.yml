@@ -1,0 +1,184 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master, development]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # prisma.config.ts requires DATABASE_URL; API tests mock Prisma and do not connect.
+  DATABASE_URL: postgresql://ci:ci@localhost:5432/conmon_ci?schema=public
+  BETTER_AUTH_SECRET: ci-test-better-auth-secret-min-32-chars-long
+  BETTER_AUTH_URL: http://localhost:3000
+  CLIENT_ORIGIN: http://localhost:5173
+  PG_BOSS_DISABLED: "true"
+
+jobs:
+  validate-and-build:
+    name: Lint, Typecheck and Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.3.11"
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Generate Prisma client
+        run: cd packages/database && bunx prisma generate
+        env:
+          DATABASE_URL: postgresql://build:build@localhost:5432/build
+
+      - name: Fast lint (Oxlint)
+        run: bun run lint:fast
+
+      - name: Lint, typecheck, and build
+        run: bunx turbo run lint:eslint format:check typecheck build --filter=web --filter=api --filter=@repo/marketing --filter=@repo/auth --filter=@repo/database --filter=@repo/email --filter=@repo/shared --filter=@repo/domain-hierarchy --filter=@repo/domain-users --filter=@repo/domain-assignments --filter=@repo/domain-inspections --filter=@repo/domain-ai-analysis
+        env:
+          DATABASE_URL: postgresql://build:build@localhost:5432/build
+
+      - name: AI instructions sync check
+        run: bun run sync:ai-docs
+
+  unit-tests:
+    name: Unit and component tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.3.11"
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Generate Prisma client
+        run: cd packages/database && bunx prisma generate
+        env:
+          DATABASE_URL: postgresql://build:build@localhost:5432/build
+
+      - name: Run mobile unit tests
+        run: bunx turbo run test --filter=@repo/mobile
+
+      - name: Run tests with coverage
+        run: bunx turbo run test:coverage --filter=web --filter=api --filter=@repo/domain-hierarchy --filter=@repo/domain-users --filter=@repo/domain-assignments --filter=@repo/domain-inspections --filter=@repo/domain-ai-analysis --filter=@repo/shared
+
+      - name: Upload coverage to Codecov
+        uses: codecov/codecov-action@v5
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          files: apps/web/coverage/lcov.info,apps/api/coverage/lcov.info
+          flags: web,api,domains
+          fail_ci_if_error: false
+
+  e2e:
+    name: Playwright E2E
+    runs-on: ubuntu-latest
+    if: vars.E2E_ENABLED == 'true'
+    env:
+      RATE_LIMIT_DISABLED: "true"
+      PG_BOSS_DISABLED: "true"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.3.11"
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Generate Prisma client
+        run: cd packages/database && bunx prisma generate
+        env:
+          DATABASE_URL: postgresql://build:build@localhost:5432/build
+
+      - name: Write CI env files
+        run: |
+          cat > .env <<'EOF'
+          POSTGRES_USER=conmon
+          POSTGRES_PASSWORD=conmon_dev_password
+          POSTGRES_DB=conmon_db
+          MINIO_ACCESS_KEY=minioadmin
+          MINIO_SECRET_KEY=minioadminpassword
+          MINIO_BUCKET_NAME=conmon-inspections
+          PS_JWKS_URI=http://host.docker.internal:3000/api/powersync/keys
+          RATE_LIMIT_DISABLED=true
+          PG_BOSS_DISABLED=true
+          EOF
+          cat > apps/web/.env.test <<'EOF'
+          DATABASE_URL=postgresql://conmon:conmon_dev_password@localhost:5434/conmon_test?schema=public
+          BETTER_AUTH_SECRET=ci-e2e-better-auth-secret-min-32-chars-long
+          BETTER_AUTH_URL=http://localhost:3000
+          CLIENT_ORIGIN=http://localhost:5173
+          PLAYWRIGHT_TEST_BASE_URL=http://localhost:5173
+          SEED_ADMIN_EMAIL=admin@admin.com
+          SEED_ADMIN_PASSWORD=password123
+          SEED_MANAGER_EMAIL=manager@manager.com
+          SEED_MANAGER_PASSWORD=password123
+          SEED_ARTISAN_EMAIL=artisan@artisan.com
+          SEED_ARTISAN_PASSWORD=password123
+          TEST_USER_ADMIN_EMAIL=admin@admin.com
+          TEST_USER_ADMIN_PASSWORD=password123
+          TEST_USER_MANAGER_EMAIL=manager@manager.com
+          TEST_USER_MANAGER_PASSWORD=password123
+          TEST_USER_ARTISAN_EMAIL=artisan@artisan.com
+          TEST_USER_ARTISAN_PASSWORD=password123
+          MINIO_ENDPOINT=localhost
+          MINIO_PORT=9000
+          MINIO_ACCESS_KEY=minioadmin
+          MINIO_SECRET_KEY=minioadminpassword
+          MINIO_BUCKET_NAME=conmon-inspections
+          MINIO_REGION=us-east-1
+          MINIO_USE_SSL=false
+          MINIO_FORCE_PATH_STYLE=true
+          VITE_POWERSYNC_URL=http://localhost:8080
+          POWERSYNC_URL=http://localhost:8080
+          POWERSYNC_JWT_ISS=http://localhost:3000
+          POWERSYNC_JWT_AUD=powersync
+          RATE_LIMIT_DISABLED=true
+          EOF
+
+      - name: Start Docker infra
+        run: |
+          docker compose -p asset-conmon-tracker --env-file .env \
+            -f compose/docker-compose.yml \
+            -f compose/docker-compose.local.yml \
+            up -d --wait db minio
+          docker compose -p asset-conmon-tracker --env-file .env \
+            -f compose/docker-compose.yml \
+            -f compose/docker-compose.local.yml \
+            run --rm minio-init
+          docker compose -p asset-conmon-tracker --env-file .env \
+            -f compose/docker-compose.yml \
+            -f compose/docker-compose.local.yml \
+            run --rm powersync-db-init
+          docker compose -p asset-conmon-tracker --env-file .env \
+            -f compose/docker-compose.yml \
+            -f compose/docker-compose.local.yml \
+            up -d powersync
+
+      - name: Provision E2E database
+        run: bun run e2e:db:setup
+
+      - name: Point PowerSync at conmon_test
+        run: bun run e2e:powersync:point-at-test
+
+      - name: Install Playwright browsers
+        run: bunx playwright install --with-deps chromium
+        working-directory: e2e
+
+      - name: Run Playwright E2E tests
+        run: bun run --cwd e2e test --project=chromium
+        env:
+          CI: "1"

@@ -1,0 +1,68 @@
+import { column, Schema, Table } from "@powersync/web"
+
+export const appSchema = new Schema({
+  sites: new Table({
+    name: column.text,
+    slug: column.text,
+    organization_id: column.text,
+    archived_at: column.text,
+    created_at: column.text,
+    updated_at: column.text,
+  }),
+  sections: new Table({
+    site_id: column.text,
+    name: column.text,
+    description: column.text,
+    sort_order: column.integer,
+    organization_id: column.text,
+    created_at: column.text,
+    updated_at: column.text,
+  }),
+  flotation_cells: new Table({
+    cell_number: column.text,
+    cell_type: column.text,
+    description: column.text,
+    image_url: column.text,
+    section_id: column.text,
+    created_at: column.text,
+    updated_at: column.text,
+  }),
+  component_templates: new Table({
+    name: column.text,
+    sort_order: column.integer,
+    site_id: column.text,
+    created_at: column.text,
+    updated_at: column.text,
+  }),
+  user_site_assignments: new Table({
+    user_id: column.text,
+    site_id: column.text,
+    section_id: column.text,
+    cell_id: column.text,
+    scope_key: column.text,
+    created_at: column.text,
+    updated_at: column.text,
+  }),
+  inspections: new Table({
+    cell_id: column.text,
+    artisan_id: column.text,
+    inspection_date: column.text,
+    status: column.text,
+    organization_id: column.text,
+    created_at: column.text,
+    updated_at: column.text,
+  }),
+  inspection_items: new Table({
+    inspection_id: column.text,
+    component_id: column.text,
+    score: column.integer,
+    damage_notes: column.text,
+  }),
+  inspection_photos: new Table({
+    inspection_id: column.text,
+    component_id: column.text,
+    phase: column.text,
+    storage_key: column.text,
+    thumbnail_key: column.text,
+  }),
+})

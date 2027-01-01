@@ -1,0 +1,24 @@
+# Staging overlay — Traefik on Dokploy (HTTPS, no host port publish).
+# Unique router name per product: {{TRAEFIK_ROUTER_STAGING}}
+# Hostname: {{STAGING_APP_HOST}}
+
+services:
+  app:
+    expose:
+      - "3000"
+    networks:
+      - dokploy-network
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.{{TRAEFIK_ROUTER_STAGING}}.rule=Host(`{{STAGING_APP_HOST}}`)
+      - traefik.http.routers.{{TRAEFIK_ROUTER_STAGING}}.entrypoints=websecure
+      - traefik.http.routers.{{TRAEFIK_ROUTER_STAGING}}.tls.certresolver=letsencrypt
+      - traefik.http.services.{{TRAEFIK_ROUTER_STAGING}}.loadbalancer.server.port=3000
+
+  db:
+    networks:
+      - dokploy-network
+
+networks:
+  dokploy-network:
+    external: true

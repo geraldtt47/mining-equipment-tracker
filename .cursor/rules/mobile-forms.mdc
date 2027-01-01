@@ -1,0 +1,28 @@
+---
+description: React Hook Form + Zod patterns for the Expo mobile app
+alwaysApply: false
+globs: apps/mobile/**
+---
+
+# Mobile Forms
+
+- Follow repository-wide naming, readability, and comment rules in `.cursor/rules/code-standards.mdc`.
+
+## Schemas
+
+- **Single source of truth**: Zod schemas live under `packages/domains/*/src/schemas` (`@repo/domain-*/schemas`) and `@repo/shared/schemas/*`.
+- Import schemas in mobile screens — never duplicate validation rules locally.
+- Form value types: use `z.infer<typeof schema>` or exported types from domain schema modules.
+
+```tsx
+import { loginSchema, type LoginFormValues } from "@repo/domain-users/schemas"
+```
+
+## React Hook Form
+
+- Use `react-hook-form` with `zodResolver` from `@hookform/resolvers/zod`.
+- Keep submit handlers thin: validate via schema, call `apiRequest` or a domain mutation hook.
+
+## API payloads
+
+- Request/response shapes must match `@repo/domain-*/schemas` used by `apps/api` route handlers.

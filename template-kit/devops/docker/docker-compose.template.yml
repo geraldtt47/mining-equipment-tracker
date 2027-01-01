@@ -1,0 +1,45 @@
+# Local development stack for {{PROJECT_NAME}}
+# Postgres provider (DATABASE_PROVIDER=postgres). Omit or use Convex dev deployment when on convex.
+#
+# Usage:
+#   docker compose up -d
+#   DATABASE_URL=postgresql://postgres:postgres@localhost:5433/{{POSTGRES_DB}}
+
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    container_name: {{PROJECT_SLUG}}-postgres
+    restart: unless-stopped
+    ports:
+      - "5433:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: {{POSTGRES_DB}}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+      - ./init-test-db.sh:/docker-entrypoint-initdb.d/02-init-test-db.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # Uncomment when using @repo/storage with MinIO (template default)
+  # minio:
+  #   image: minio/minio:latest
+  #   container_name: {{PROJECT_SLUG}}-minio
+  #   command: server /data --console-address ":9001"
+  #   ports:
+  #     - "9000:9000"
+  #     - "9001:9001"
+  #   environment:
+  #     MINIO_ROOT_USER: minioadmin
+  #     MINIO_ROOT_PASSWORD: minioadmin
+  #   volumes:
+  #     - miniodata:/data
+
+volumes:
+  pgdata:
+  # miniodata:

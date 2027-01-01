@@ -1,0 +1,48 @@
+---
+description: Product → design → implementation pipeline (hybrid Stitch + prototype)
+alwaysApply: false
+globs: docs/product/**,prototype/**,packages/theme/**,stitch/**,docs/DESIGN.md
+---
+
+# Product → design → implementation (ConMon)
+
+Follow this order when expanding product UI or design surfaces.
+
+## 1. Product (what and why)
+
+1. Run **`/grill-me`** before expanding `docs/product/*`.
+2. **Delivery:** [docs/product/project-implementation-plan.md](../../docs/product/project-implementation-plan.md).
+3. **Journeys:** [docs/product/project-user-flows.md](../../docs/product/project-user-flows.md).
+4. After grill-me, align scope, flows, and plan.
+
+## 2. Design (look and connected prototypes)
+
+**Hybrid:**
+
+- **Mobile (primary):** [stitch/mobile/DESIGN.md](../../stitch/mobile/DESIGN.md) + [stitch-workflow.mdc](stitch-workflow.mdc) — Stitch MCP export to `packages/ui-mobile`.
+- **Web:** [docs/DESIGN.md](../../docs/DESIGN.md) hub + Stitch at 1280px → `packages/ui`.
+- **OpenDesign / HTML:** sync comps into `prototype/` per [opendesign-monorepo-prototype.mdc](opendesign-monorepo-prototype.mdc) alongside Stitch (not instead of mobile DESIGN.md).
+
+1. Lock **`@repo/theme`** preset; `bun run theme:build` and `bun run prototype:sync-tokens`.
+2. **Variations:** `prototype/<app>/variations/<variantSlug>/`; promote winner to `screens/` or `index.html`.
+3. **Screen inventory:** [docs/product/design/screen-inventory.md](../../docs/product/design/screen-inventory.md) — flow id, app, plan phase, prototype path, status (`candidate` | `selected` | `archived` | `spike`), Storybook story when shipped.
+4. Link flows to prototypes in `project-user-flows.md` (paths only).
+
+## 3. Tokens (authority and sync)
+
+- **Source of truth:** `packages/theme` presets — not `prototype/_shared/tokens.css`.
+- **Forward sync:** edit preset → `theme:build` → `prototype:sync-tokens` → refresh Stitch `STITCH_SPEC_SYNC` in `stitch/mobile/DESIGN.md`.
+- **Reverse sync:** only after grill/decision — edit `packages/theme/src/presets/*`, then forward sync again. Never hand-edit generated `prototype/_shared/tokens.css`.
+
+## 4. Implementation (code)
+
+- **Soft gate:** before UI work for a **named screen**, read `screen-inventory.md`. If status is not `selected` or `spike`, do design iteration first. Backend-only or bugfix work is unaffected.
+- **Primitives:** web → ShadCN/Radix in `packages/ui`; mobile → `packages/ui-mobile` + Uniwind.
+- **Export gate:** implement in `packages/ui` / `packages/ui-mobile` + Storybook — never paste prototype HTML into `apps/*`.
+
+## Cross-links
+
+- [opendesign-monorepo-prototype.mdc](opendesign-monorepo-prototype.mdc)
+- [stock-images-and-storyset.mdc](stock-images-and-storyset.mdc)
+- [lucide-icons.mdc](lucide-icons.mdc)
+- [stitch-workflow.mdc](stitch-workflow.mdc)

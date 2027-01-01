@@ -1,0 +1,44 @@
+---
+description: Data fetching patterns using TanStack Query in the Expo React Native mobile app
+alwaysApply: false
+globs: apps/mobile/**
+---
+
+# Mobile Data Fetching (TanStack Query)
+
+- Follow repository-wide naming, readability, and comment rules in `.cursor/rules/code-standards.mdc` (Copilot mirror: `.github/instructions/code-standards.instructions.md`).
+
+## Setup
+
+- **TanStack Query** (`@tanstack/react-query`) — all server state goes through `useQuery` / `useMutation`.
+- Wrap the app with `QueryProvider` from `@repo/shared/query` (see `apps/mobile/lib/query-provider.tsx`).
+- Call `setHeadlessConfig` from `@repo/shared/config` when the API base URL is known (mirror `apps/web/src/main.tsx`).
+- Use the same query key conventions as the web app: descriptive string arrays, e.g. `["sites"]`, `["assignments", userId]`.
+
+## Data Fetching Patterns
+
+- **HTTP** — use `@repo/shared/http` (`apiRequest`, `HeadlessApiError`) or domain hooks from `@repo/domain-*/api`.
+- Type `useQuery` generics with DTOs from `@repo/domain-*/schemas` — do not duplicate response shapes locally.
+- Do **not** add Axios or ad-hoc `fetch` wrappers in the mobile app.
+
+```tsx
+import type { SiteDto } from "@repo/domain-hierarchy/schemas"
+import { useSitesQuery } from "@repo/domain-hierarchy/api"
+
+const { data: sites, isLoading, error } = useSitesQuery()
+```
+
+## Network Awareness
+
+- Handle offline states gracefully: prefer user-visible “offline” messaging over generic errors when connectivity is unavailable.
+- Configure TanStack Query `retry` for mobile (1–2 retries with backoff where appropriate).
+
+## Mutations
+
+- Use `useMutation` for writes. After success, `queryClient.invalidateQueries()` with the relevant key.
+- Prefer destructuring: `const { mutate, isPending } = useMutation(...)`.
+
+## Error Handling
+
+- Catch `HeadlessApiError` from `@repo/shared/http` (`status`, `code`, `message`).
+- Use `isLoading` (not `isPending`) to gate skeleton rendering on first fetch.

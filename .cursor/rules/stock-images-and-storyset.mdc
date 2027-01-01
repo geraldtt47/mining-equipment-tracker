@@ -1,0 +1,54 @@
+---
+description: Download stock images and Storyset assets into the project images directory
+alwaysApply: false
+globs: prototype/**,placeholder-images/**,packages/ui/**,apps/web/**,docs/DESIGN.md
+---
+
+Use the stock image MCP servers (`stock-images`, `free-stock-images`) and Storyset MCP (`storyset`) for photos and illustrations during development and when placing imagery in design tools (Open Design, OpenPencil, Paper, and Pencil).
+
+Project files on disk are the source of truth. Do not leave assets only under MCP defaults (`STOCK_IMAGES_DOWNLOAD_DIR`, `STORYSET_DOWNLOAD_DIR`, `~/Downloads/storyset`, or temp paths).
+
+## Resolve projectImagesDir
+
+Before searching, downloading, or filling design placeholders, resolve `projectImagesDir` relative to the **workspace root**:
+
+1. If `prototype/` exists at the repo root → use `prototype/resources/images/` (create when downloading for prototype or OpenDesign work).
+2. Else if repo-root `placeholder-images/` exists → use it (ConMon seed/demo photos).
+3. Else if `assets/images/` exists → use it.
+4. Else if `src/assets/images/` exists → use it.
+5. Else if `public/images/` exists → use it.
+6. Else if `public/assets/images/` exists → use it.
+7. Else create `assets/images/` at the workspace root.
+
+For **video** and **audio** in prototype or OpenDesign work: when `prototype/` exists, save under `prototype/resources/video/` and `prototype/resources/audio/` (create if missing). Use absolute paths in MCP and shell downloads.
+
+Create the directory if missing. Use **absolute paths** for Storyset `output_dir` and `output_path`.
+
+Use descriptive kebab-case filenames (`onboarding-goals.svg`, `hero-team.png`) so design comps and app imports stay aligned.
+
+## MCP servers
+
+### Storyset (`storyset`)
+
+- `search`, `get_illustration`, `download`, `search_and_download`, `recolor_svg`
+- Always pass `output_dir` set to absolute `projectImagesDir` on `download` and `search_and_download`.
+- On `recolor_svg`, set `output_path` under `projectImagesDir`.
+
+### Stock images (`stock-images`)
+
+- `search_images`, `download_image`
+- After `download_image`, **move** the saved file into `projectImagesDir` when the MCP default dir is outside the repo.
+
+### Free stock images (`free-stock-images`)
+
+- `search_stock_images` only — persist chosen assets into `projectImagesDir` via download + move or direct HTTP.
+
+## Code
+
+After files exist under `projectImagesDir`, reference them with project conventions (`apps/web/public/...`, imports from `placeholder-images/` in seed scripts, etc.) — not `Pictures/...`.
+
+## Design
+
+Fetch via MCP → save under `projectImagesDir` → apply in the design tool from those files.
+
+Open Design HTML handoff: sync into `prototype/<app>/` per [opendesign-monorepo-prototype.mdc](opendesign-monorepo-prototype.mdc); store imagery in `prototype/resources/images/` when `prototype/` exists.

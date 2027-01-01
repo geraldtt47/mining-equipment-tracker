@@ -1,0 +1,6 @@
+---
+description: graphify knowledge graph — use before broad codebase exploration
+alwaysApply: true
+---
+
+Graph at `graphify-out/`. **Before Read/Grep/Glob/Bash for exploration**, run `graphify query|path|explain` (and pass this rule to subagents). Skip only if `graphify-out/graph.json` missing or you are editing known line ranges after graphify already ran. Prefer `graphify-out/wiki/index.md` over raw file dumps. After code edits: `graphify update .` (AST-only). Include this rule in subagent prompts that explore the codebase.

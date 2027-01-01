@@ -1,0 +1,92 @@
+---
+description: Recharts + shadcn ChartContainer polish patterns for dashboard and analytics charts in the Next.js web app
+alwaysApply: false
+globs: apps/web/components/**/*chart*.tsx,apps/web/components/**/analytics/**/*.tsx,apps/web/components/app-components/**/*-analytics-charts.tsx,apps/web/lib/*chart*.ts,apps/web/lib/*chart*.tsx
+---
+
+# Charts (Recharts + shadcn/ui)
+
+Follow repository-wide naming, readability, and comment rules in `.cursor/rules/code-standards.mdc` (Copilot mirror: `.github/instructions/code-standards.instructions.md`).
+
+## Required pattern
+
+- Wrap every chart in `ChartContainer` with a typed `ChartConfig` (`satisfies ChartConfig`).
+- Import primitives from `@/components/ui/chart` — `ChartContainer`, `ChartTooltip`, `ChartTooltipContent`, and legends when needed.
+- Prefer `CHART_BOX_CLASS` from `@/lib/chart-gradient-utils` for consistent `h-[250px]` sizing.
+
+## Polish checklist
+
+Apply on **every** new or touched chart:
+
+| Item | Pattern |
+|------|---------|
+| Accessibility | `accessibilityLayer` on `AreaChart`, `BarChart`, `LineChart`, `PieChart` root |
+| Grid | `<CartesianGrid vertical={false} />` — no `strokeDasharray` (solid subtle grid) |
+| Tooltip | `<ChartTooltip cursor={false} content={<ChartTooltipContent indicator="dot" />} />` — preserve custom `formatter` / `labelFormatter` when needed |
+| Axes | `tickLine={false}`, `axisLine={false}`, `tickMargin={8}` on `XAxis` / `YAxis` |
+| Area / bar fills | SVG `<defs>` with top-to-bottom `linearGradient` (5% full opacity → 95% ~0.1) via `ChartVerticalGradient` |
+| Curves | `type="natural"` on `Area` and `Line` (use `monotone` only when natural distorts the data) |
+| Bars | `radius={[4, 4, 0, 0]}` on top of stack or single bars; `maxBarSize` / `barCategoryGap` for dense charts |
+| Pie / donut | `paddingAngle` when multiple segments, `stroke="hsl(var(--background))"` + `strokeWidth={3}`, centered `Label` |
+| Height | `className={CHART_BOX_CLASS}` or `aspect-auto h-[250px] w-full` on `ChartContainer` |
+
+## Semantic colors
+
+- **Do not** replace domain palettes with generic `--chart-1` when the chart already encodes meaning (revenue green, cost red, tier colors).
+- Put reusable domain palettes in `apps/web/lib/*-chart-colors.ts` using `theme: { light, dark }` via a `themedSeries` helper — see `credit-pricing-chart-colors.ts`.
+- ChartConfig keys must match Recharts `dataKey` values so `var(--color-{dataKey})` resolves correctly.
+
+## Shared gradient helper
+
+Use `@/lib/chart-gradient-utils` to avoid copy-pasting `<defs>`:
+
+```tsx
+import {
+  CHART_BOX_CLASS,
+  ChartVerticalGradient,
+  chartGradientFill,
+} from "@/lib/chart-gradient-utils";
+
+<ChartContainer config={chartConfig} className={CHART_BOX_CLASS}>
+  <BarChart data={data} accessibilityLayer margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+    <defs>
+      <ChartVerticalGradient id="fillRevenue" dataKey="revenueZar" topOpacity={0.85} bottomOpacity={0.55} />
+    </defs>
+    <CartesianGrid vertical={false} />
+    <XAxis dataKey="month" tickLine={false} axisLine={false} tickMargin={8} fontSize={12} />
+    <ChartTooltip cursor={false} content={<ChartTooltipContent indicator="dot" />} />
+    <Bar dataKey="revenueZar" fill={chartGradientFill("fillRevenue")} radius={[4, 4, 0, 0]} />
+  </BarChart>
+</ChartContainer>
+```
+
+For stacked areas:
+
+```tsx
+<AreaChart data={data} accessibilityLayer>
+  <defs>
+    <ChartVerticalGradient id="fillDesktop" dataKey="desktop" />
+    <ChartVerticalGradient id="fillMobile" dataKey="mobile" topOpacity={0.8} />
+  </defs>
+  <CartesianGrid vertical={false} />
+  <ChartTooltip cursor={false} content={<ChartTooltipContent indicator="dot" />} />
+  <Area type="natural" dataKey="mobile" fill={chartGradientFill("fillMobile")} stroke="var(--color-mobile)" stackId="a" />
+  <Area type="natural" dataKey="desktop" fill={chartGradientFill("fillDesktop")} stroke="var(--color-desktop)" stackId="a" />
+</AreaChart>
+```
+
+## Reference implementations
+
+| File | What it demonstrates |
+|------|---------------------|
+| `apps/web/components/chart-area-interactive.tsx` | Stacked area gradients, natural curves, time-range filter |
+| `apps/web/components/app-components/admin/projection-results-panel.tsx` | Bar gradients, pie donut, area sweep |
+| `apps/web/components/app-components/admin/projection-growth-tab.tsx` | Stacked areas, line chart with custom formatter |
+| `apps/web/lib/credit-pricing-chart-colors.ts` | Semantic `ChartConfig` with `themedSeries` |
+
+## Do not modify
+
+- `apps/web/components/ui/chart.tsx` — shadcn primitive; extend via composition or `chart-gradient-utils`, not inline edits.
+
+
+

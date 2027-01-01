@@ -1,0 +1,66 @@
+---
+description: Form handling with React Hook Form, Zod validation, and mutation patterns in the Vite web app
+alwaysApply: false
+globs: apps/web/**
+---
+
+# Forms (React Hook Form + Zod)
+
+## Single-step forms
+
+- **Form library**: Use `react-hook-form` with `zod` for schema validation.
+- **Single source of truth**: Zod schemas live in `@repo/domain-*/schemas`. Import them in form components — never duplicate or redefine schemas locally.
+- **Form value types**: import `z.infer`-derived types from `@repo/domain-*/schemas` instead of re-declaring types locally.
+- **String trimming**: always call `.trim()` on string fields in Zod schemas to strip leading/trailing whitespace before validation.
+- **Maximum lengths**: always add `.max()` constraints to string fields in shared schemas. Suggested maxima: name 100, email 254, password 128, message/body 20000.
+
+- **Pattern**:
+  ```tsx
+  import { useForm } from "react-hook-form";
+  import { zodResolver } from "@hookform/resolvers/zod";
+  import { loginFormSchema, type LoginFormValues } from "@repo/domain-*/schemas";
+
+  const form = useForm<LoginFormValues>({
+    resolver: zodResolver(loginFormSchema),
+    defaultValues: { email: "", password: "" },
+  });
+  ```
+
+- **Field UI**: Use `@repo/ui` `Field`, `FieldLabel`, `FieldError`, and inputs — see [`login-form.tsx`](../../apps/web/src/components/login-form.tsx) and [`add-section-dialog.tsx`](../../apps/web/src/components/sites/add-section-dialog.tsx).
+
+## Multi-step forms
+
+When the flow has **2+ navigable steps** (Back/Next / progress) or **branching / dynamic steps**, use **Formity** — full rule: [`vite-client-multi-step-forms.mdc`](./vite-client-multi-step-forms.mdc) · [manual §19](../../docs/manual/19-multi-step-forms.md).
+
+## Form submission with mutations
+
+- Prefer mutations from `@repo/domain-*/api` when available.
+- Otherwise use `useMutation` from TanStack Query on the page or dialog owner.
+- After successful mutation, call `queryClient.invalidateQueries({ queryKey: ["key"] })` to refresh affected data.
+- Fire a success toast with `toast.success(successMessage)` after mutation succeeds (`AppToaster` is mounted in `main.tsx`). Import from `@/lib/toast.ts` — not `sonner`.
+- Do **not** show a toast for validation errors — React Hook Form handles inline field errors.
+- When there are validation errors, do **not** reset the form — keep the user's input so they can correct it.
+
+```tsx
+import { createSectionSchema, type CreateSectionValues } from "@repo/domain-*/schemas";
+import { useCreateSectionMutation } from "@repo/domain-hierarchy/api";
+import { toast } from "@/lib/toast.ts";
+
+const form = useForm<CreateSectionValues>({ resolver: zodResolver(createSectionSchema) });
+const { mutate, isPending } = useCreateSectionMutation(siteId);
+const onSubmit = form.handleSubmit((data) => {
+  mutate(data, {
+    onSuccess: () => toast.success("Section created."),
+  });
+});
+```
+
+## Disabled state
+
+- Disable submit buttons while `isPending` is true.
+- Disable submit buttons until the form passes validation (`!isValid` for create forms; `!isDirty || !isValid` for edit forms).
+- Use `Button` from `@repo/ui` with `loading={isPending}` and `disabled={isPending || !isValid}` — do not manually embed spinners in buttons.
+
+## Desktop (Tauri)
+
+Same rules apply — Tauri loads the same Vite bundle.

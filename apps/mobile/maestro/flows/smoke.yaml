@@ -1,0 +1,9 @@
+appId: com.assetconmon.tracker
+---
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: "login-brand"
+    timeout: 15000
+- assertVisible:
+    id: "login-brand"

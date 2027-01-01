@@ -1,0 +1,58 @@
+# Implementation Phases — {{PRODUCT_NAME}}
+
+> Delivery plan from grill-me. Adjust dates as needed.
+
+## Phase 0 — Setup (Week 0)
+
+- [ ] Repo from GitHub template
+- [ ] `scaffold:preset` + `scaffold:product`
+- [ ] `docs/project-scope.md`, `project-tech-stack.md`, `DESIGN.md`, `BRAND.md`
+- [ ] `.env.local` + Dokploy staging
+
+## Phase 1 — Foundation (Week 1)
+
+- [ ] Auth: signup, login, password reset
+- [ ] Theme build + Storybook running
+- [ ] One vertical slice (read + write one entity)
+- [ ] Observability: Sentry + Langfuse project
+
+## Phase 2 — Core product (Weeks 2–3)
+
+- [ ] Domain hooks in `packages/{{PRODUCT_SLUG}}-core/headless`
+- [ ] Stitch export → ui-mobile primitives + stories
+- [ ] Dashboard screens (web)
+- [ ] Mobile home screen
+
+## Phase 3 — Monetization (Week 4)
+
+- [ ] Billing track implemented (test mode)
+- [ ] Paywall / plan selection UI
+- [ ] Webhook handling verified
+
+## Phase 4 — Polish & launch (Week 5+)
+
+- [ ] Maestro smoke + login flows
+- [ ] Chromatic on PRs (web)
+- [ ] OTel traces in SigNoz
+- [ ] `@repo/audit` for admin actions
+- [ ] Production deploy
+- [ ] Public README / showcase sanitization
+
+## Deferred (post-MVP)
+
+- Enterprise modules from [DDA-ENTERPRISE.md](../../blueprints/DDA-ENTERPRISE.md)
+- Multi-region presets
+- Desktop Tauri (if not in MVP)
+
+## Definition of done (MVP)
+
+- [ ] Core user journey works on web AND mobile
+- [ ] Payment test transaction succeeds
+- [ ] No P0 bugs in Sentry for 48h on staging
+- [ ] Storybook covers all custom primitives
+
+---
+
+**Status**: Draft | In progress | Shipped
+
+**Last updated**: {{DATE}}

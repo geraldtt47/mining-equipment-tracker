@@ -1,0 +1,49 @@
+---
+description: End-to-end tests with Playwright against a real test database — use the Playwright E2E Test Engineer skill
+alwaysApply: false
+globs: e2e/**
+---
+
+# E2E Tests (Playwright)
+
+## Pyramid Role
+
+**Tip of the pyramid — target ~10% of all tests. Use sparingly.**
+
+E2E tests are the most expensive: slowest to run, most brittle, hardest to maintain. Reserve them for multi-page flows that cannot be meaningfully validated at the component level.
+
+## When to Write E2E Tests
+
+Only write E2E tests for **critical user journeys** — flows that cross multiple pages, require a real session, or depend on real DB state. For ConMon, the defined critical paths are:
+
+1. **Login → role home redirect** — credential validation, session cookie, Admin/Manager/Artisan landing route
+2. **Admin hierarchy CRUD** — create site + section + flotation cell (REST → Postgres)
+3. **Artisan inspection submit** — full-width sheet, scores, photo when score ≤ 2, sync to Postgres
+4. **Manager analytics + export** — heat map loads, CSV export smoke
+5. **AI query (optional)** — when `aiEnabled` is true; may mock Mastra in CI
+
+## When NOT to Write E2E Tests
+
+The following belong in **component tests**, not E2E:
+
+- Form validation errors (required fields, bad format)
+- Loading/skeleton states
+- Single-page conditional rendering (role-based nav visibility, `aiEnabled` gating)
+- Error state UI (API failure message)
+- Modal open/close interactions
+- Toggle-group score selection behavior
+- PowerSync offline queue UI (mock PowerSync client in component tests)
+
+## Default Behavior
+
+**E2E tests are always written on explicit request only.** Unlike unit and component tests, they are never generated automatically alongside feature code. Invoke the **playwright-e2e-test-engineer** skill (`.cursor/skills/playwright-e2e-test-engineer/SKILL.md`; Copilot mirror: `.github/agents/playwright-e2e-test-engineer.agent.md`) — e.g. *"write E2E tests for ..."*.
+
+## Setup
+
+- Tests live in `e2e/tests/`. The `e2e/` workspace is installed from `template-kit/e2e/` in Phase 0.
+- `global-setup.ts` / `global-teardown.ts` handle test DB lifecycle (migrate + seed before tests, cleanup after).
+- Tests run against **`conmon_test`** — do **NOT** use `conmon_db`. See [docs/testing/e2e-test-database.md](../../docs/testing/e2e-test-database.md).
+- When writing a new E2E test, check `e2e/lib/` for shared helpers before writing new ones.
+- **Web:** Vite dev server on `http://localhost:5173` (configured in `playwright.config.ts` `webServer`).
+- **API:** Express on `http://localhost:3000` — Vite proxies `/api/*` in dev; Playwright `webServer` must start both or use a combined dev script.
+- Seeded users: see [CONTEXT.md](../../CONTEXT.md) (`SEED_ADMIN_*`, Manager, Artisan).

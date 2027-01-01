@@ -1,0 +1,23 @@
+{
+  "name": "@repo/e2e",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "playwright test",
+    "test:headed": "playwright test --headed",
+    "test:debug": "playwright test --debug",
+    "test:report": "playwright show-report",
+    "db:setup": "tsx scripts/setup-test-db.ts",
+    "db:reset": "tsx scripts/reset-test-db.ts && tsx scripts/setup-test-db.ts",
+    "powersync:point-at-test": "tsx scripts/point-powersync-at-test-db.ts"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.40.0",
+    "@types/node": "^20",
+    "@types/pg": "^8.11.0",
+    "dotenv": "^17.4.2",
+    "pg": "^8.0.0",
+    "tsx": "^4.20.6"
+  }
+}

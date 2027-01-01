@@ -1,0 +1,30 @@
+{
+  "name": "@repo/shared",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./http": "./src/http.ts",
+    "./config": "./src/headless-config.ts",
+    "./query": "./src/query.tsx",
+    "./local-db": "./src/local-db-port.ts",
+    "./schemas/common": "./src/schemas/common.ts",
+    "./schemas/roles": "./src/schemas/roles.ts",
+    "./schemas/inspection-evidence": "./src/schemas/inspection-evidence.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@tanstack/react-query": "^5.101.4",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "@types/react": "^19",
+    "typescript": "~6"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0"
+  }
+}

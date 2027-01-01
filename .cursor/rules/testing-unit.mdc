@@ -1,0 +1,100 @@
+---
+description: Unit and integration tests using bun:test for Express route handlers, schema validation, and utilities
+alwaysApply: false
+globs: **/__tests__/**,**/*.test.ts
+---
+
+# Unit / Integration Tests (`bun:test`)
+
+## Pyramid Role
+
+**Foundation — target ~70% of all tests.**
+
+These tests run in milliseconds, require no browser, and give immediate feedback. Invest here first.
+
+## What Belongs Here
+
+- Zod schema validation (`packages/domains/*/src/**`)
+- Express route handlers — with mocked auth + Prisma (no real DB required)
+- API middleware (`requireSession`, `requireAppRole`) in `apps/api/test/`
+- Pure utility functions from `@repo/domain-*/services` (heat map helpers, analytics pivots)
+- Mastra tool input/output logic (unit-level, mocked AI responses)
+- pg-boss worker logic with mocked dependencies
+
+## What Does NOT Belong Here
+
+- UI rendering or user interaction → use component tests
+- Full multi-page user journeys → use E2E tests
+- Tests that require a real browser → use E2E tests
+
+## Default-On Rule
+
+**When adding a new API route, middleware, or Zod schema, write unit tests in the same task.** Do not defer to a follow-up. This applies to all server-side code and shared package schemas.
+
+## Setup
+
+- Use `bun:test` (built-in, Jest-compatible) — no additional test framework needed.
+- Mock external dependencies (auth, Prisma, Mastra agents) with `mock.module()` and dynamic `await import()`.
+- `bun-types` is included in devDependencies; tsconfigs include `"types": ["bun-types"]`.
+- Run with `bun test` in the workspace root or individual package directory.
+- Test locations: `apps/api/test/`, `packages/domains/*/src/__tests__/`.
+
+## Patterns
+
+### Mock ordering — critical
+`mock.module()` calls **must be declared before** the dynamic `await import()` of the module under test, otherwise mocks do not apply:
+```ts
+mock.module("@repo/database", () => ({ prisma: { site: { findMany: mockFindMany } } }));
+mock.module("../../src/lib/auth-middleware", () => ({ requireSession: mockRequireSession }));
+
+const { listSitesHandler } = await import("../../src/routes/sites"); // ← always after mocks
+```
+
+### Express handlers with supertest or direct invoke
+For route handlers, use `supertest` against the Express app or call the handler with mocked `req`/`res`:
+```ts
+import request from "supertest";
+import { createApp } from "../../src/app";
+
+const app = createApp();
+const response = await request(app).get("/api/sites").set("Cookie", sessionCookie);
+
+expect(response.status).toBe(200);
+expect(response.body).toEqual(expect.arrayContaining([...]));
+```
+
+### Reset mocks between tests
+```ts
+beforeEach(() => {
+  mockRequireSession.mockReset();
+  mockFindMany.mockReset();
+});
+```
+
+### Shared schema tests — no mocks needed
+Pure `safeParse()` — import the schema and assert directly:
+```ts
+import { createSiteSchema } from "@repo/domain-hierarchy/schemas";
+
+const result = createSiteSchema.safeParse({ name: "North Plant" });
+expect(result.success).toBe(true);
+```
+
+### Mocking `globalThis.fetch`
+When overriding `globalThis.fetch` in tests, cast the mock function as `unknown as typeof fetch`:
+```ts
+const original = globalThis.fetch;
+globalThis.fetch = (async () => ({ ok: true, json: async () => data })) as unknown as typeof fetch;
+// ... test ...
+globalThis.fetch = original;
+```
+
+## ESLint Compliance
+
+Test files must also comply with the project ESLint config:
+
+- **`prefer-destructuring`** (error): destructure from objects. `const { status } = response` not `response.status` for standalone assignments.
+- **`@typescript-eslint/no-unused-vars`** (warn): remove unused variables. Prefix mock function params with `_` if ignored. For catch clauses, use optional catch binding `catch { }`.
+- **`@typescript-eslint/no-explicit-any`** (error): never use `any` type in test files. Use `unknown`, `Record<string, unknown>`, or specific interfaces. For `globalThis.fetch` mocks, cast as `unknown as typeof fetch`.
+- **`no-eval` / `no-new-func`** (error): never use `eval()` or `new Function()` in test setup or assertions.
+- **`no-restricted-imports` — `child_process`** (error): do not import `child_process` in test files.

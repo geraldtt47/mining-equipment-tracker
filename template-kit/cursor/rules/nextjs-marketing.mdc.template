@@ -1,0 +1,48 @@
+---
+description: Next.js marketing — CMS-ready content layer, public landing, SEO
+globs: apps/marketing/**
+alwaysApply: false
+---
+
+# Marketing app (apps/marketing)
+
+## Role
+
+- Public SEO: landing, pricing, blog, legal
+- Headless CMS (Strapi, Payload, etc.) for blog/e-commerce — **enable in phase 2**, not required for first landing ship
+- In `budget-monolith` topology only: may also host `app/api/v1/*`, `app/api/v2/*` and Better Auth mount
+
+## Building with Next.js (now)
+
+Use a **component-driven** split so enabling a CMS later is a **data-source change**, not a hunt through JSX.
+
+### Phase 1 — local content (default)
+
+1. **Isolate copy and assets** — Do not embed marketing strings, image filenames, or link destinations inside complex layout JSX. Components hold structure, styling, and motion only.
+2. **Local config layer** — Store text, feature lists, pricing rows, and asset keys in `apps/marketing/src/content/` (typed `.ts` exports preferred; split by page or domain as the site grows).
+3. **Asset indirection** — Static files under `apps/marketing/public/` (or a dedicated subfolder). Resolve public URLs through a small helper (e.g. `landingAssetPath()`), not repeated path literals in every component.
+4. **Feed data via props** — Page composers assemble sections. Import from `@/content/*` at composer or section root, or pass typed slices as props. Sections stay presentation-only.
+5. **No DB in UI** — No `@repo/database` or direct DB imports in marketing components until CMS loaders exist.
+
+### Phase 2 — CMS (when enabled)
+
+- Fetch CMS/API in Server Components, route handlers, or a dedicated **content loader** module.
+- Map API fields into the **same typed shapes** phase 1 uses; do not rewrite section markup.
+- Env vars (`STRAPI_URL`, `MARKETING_DATABASE_URL`, Payload secrets, etc.) belong in the loader layer only — not sprinkled in presentation components.
+
+### Do / Don't
+
+**Don't** — copy and asset paths inline in layout JSX.
+
+**Do** — content module + asset helper + presentation component.
+
+## Split topology
+
+- Authenticated product UI lives in `apps/dashboard`, not here
+- Link to dashboard app URL via env `NEXT_PUBLIC_DASHBOARD_URL`
+
+## Forms
+
+- Newsletter/contact: RHF + Zod; post to `apps/api` or server actions that call API
+
+Follow `code-standards` and `dda-architecture`.

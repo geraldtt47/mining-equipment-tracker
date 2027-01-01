@@ -1,0 +1,75 @@
+# CI/CD for {{PROJECT_NAME}} DDA monorepo
+# Installed from template-kit — adjust branch names and app matrix for your topology.
+
+name: CI/CD Monorepo
+
+on:
+  push:
+    branches: [{{CI_BRANCHES_YAML}}]
+  pull_request:
+    branches: [{{CI_BRANCHES_YAML}}]
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build & Test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "{{BUN_VERSION}}"
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Build all packages
+        run: bun run build
+
+      - name: Type check
+        run: bun run type-check
+
+      - name: Lint
+        run: bun run lint
+
+      - name: Unit tests
+        run: bun test
+        continue-on-error: true
+
+      - name: Check AI instructions sync
+        run: bun run sync:ai-docs
+
+  integration:
+    name: Integration smoke
+    runs-on: ubuntu-latest
+    needs: build
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "{{BUN_VERSION}}"
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+{{INTEGRATION_STEPS}}
+
+      - name: Cache Turborepo
+        uses: actions/cache@v4
+        with:
+          path: .turbo
+          key: ${{ runner.os }}-turbo-${{ github.sha }}
+          restore-keys: |
+            ${{ runner.os }}-turbo-
+{{E2E_CI_JOB}}

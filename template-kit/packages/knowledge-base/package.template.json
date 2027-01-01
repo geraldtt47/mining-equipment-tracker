@@ -1,0 +1,33 @@
+{
+  "name": "@repo/knowledge-base",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./headless": "./src/headless/index.ts",
+    "./vectors": "./src/vectors/index.ts",
+    "./ingest": "./src/ingest/index.ts",
+    "./persistence": "./src/persistence/index.ts"
+  },
+  "scripts": {
+    "type-check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@mastra/rag": "^2.0.0",
+    "@repo/database": "workspace:*",
+    "@repo/schemas": "workspace:*",
+    "@repo/storage": "workspace:*",
+    "@repo/types": "workspace:*",
+    "@tanstack/react-query": "^5.90.21",
+    "langchain": "^0.1.36",
+    "zod": "^3.24.1"
+  },
+  "peerDependencies": {
+    "react": "^19"
+  },
+  "devDependencies": {
+    "@types/react": "^19",
+    "typescript": "^5"
+  }
+}

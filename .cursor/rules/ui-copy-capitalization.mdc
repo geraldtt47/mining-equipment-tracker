@@ -1,0 +1,57 @@
+---
+description: Title Case for short UI labels in web apps — badges, buttons, card titles, filters
+alwaysApply: false
+globs: apps/web/**,packages/ui/**,apps/storybook/**
+---
+
+# UI copy capitalization
+
+ConMon web UI uses **Title Case for short labels** and **sentence case for longer helper copy**.
+
+## Title Case (required)
+
+Apply to user-facing **short labels**:
+
+| Surface | Examples |
+|---------|----------|
+| Status badges / pills | `Sync Unavailable`, `Online & Synced`, `Connecting…`, `Sync Pending` |
+| Button labels | `Upload Queue Now`, `Retry Photo Uploads`, `Clear Local Offline Data` |
+| Card / section titles | `Pending Changes`, `Upload Queue`, `Offline Sync Tips` |
+| Dialog / alert titles | `Unassign Cell?`, `Add Mining Site` |
+| Filter `SelectItem` options | `All Statuses`, `All Sites`, `All Operations` |
+| Empty `EmptyTitle` | `All Changes Uploaded`, `No Matching Changes` |
+| Field labels | `Cell Type`, `Assigned To` |
+| Nav items | `Shift Assignments`, `Offline Sync` |
+
+Minor words stay lowercase in Title Case when they are not the first/last word: `Online & Synced`, `Sync Unavailable (3 Queued)`.
+
+## Sentence case (required)
+
+Keep lowercase style for:
+
+- Toast messages (`toast.success("Password updated.")`)
+- Card hints and helper paragraphs under titles
+- `EmptyDescription` body text
+- Search input placeholders
+- Dynamic API / SDK error messages shown inline
+- Long guidance paragraphs
+
+## Sync status (canonical examples)
+
+Defined in [`apps/web/src/hooks/use-sync-status.ts`](../../apps/web/src/hooks/use-sync-status.ts):
+
+- `Sync Unavailable` — browser online, PowerSync WebSocket not connected
+- `Connecting…` — handshake or reconnect grace in progress
+- `Sync Pending` — connected, initial download not complete
+- `Online & Synced` — connected, `hasSynced`, no pending queue
+- `Syncing (N Pending)` — uploads in progress
+
+Do not use sentence case (`Sync unavailable`) for badge labels.
+
+## When adding UI
+
+1. Title Case for the label on the control or heading.
+2. Sentence case for the explanatory text beneath it.
+3. Update co-located tests when label strings change.
+
+See also [`docs/DESIGN.md`](../../docs/DESIGN.md) and [`.cursor/rules/vite-client-ui.mdc`](./vite-client-ui.mdc).

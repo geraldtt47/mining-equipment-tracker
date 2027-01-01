@@ -1,0 +1,19 @@
+{
+  "$schema": "https://reactnativereusables.com/schema.json",
+  "style": "new-york",
+  "rsc": false,
+  "tsx": true,
+  "tailwind": {
+    "config": "",
+    "css": "../../packages/ui-mobile/src/global.css",
+    "baseColor": "neutral",
+    "cssVariables": true
+  },
+  "iconLibrary": "lucide",
+  "aliases": {
+    "components": "@repo/ui-mobile/components",
+    "utils": "@repo/ui-mobile/lib/utils",
+    "lib": "@repo/ui-mobile/lib",
+    "ui": "@repo/ui-mobile/components/ui"
+  }
+}

@@ -1,0 +1,49 @@
+# Parameter and data queries must SELECT from one table (no JOIN, no IN-list, no subqueries).
+# Hierarchy replicates read-only; admin writes stay on REST.
+
+bucket_definitions:
+  own_inspections:
+    parameters: SELECT id AS inspection_id FROM "Inspection" WHERE "artisanId" = request.user_id()
+    data:
+      - SELECT id, "cellId" AS cell_id, "artisanId" AS artisan_id, "inspectionDate" AS inspection_date, status, "organizationId" AS organization_id, "createdAt" AS created_at, "updatedAt" AS updated_at FROM "Inspection" WHERE id = bucket.inspection_id
+      - SELECT id, "inspectionId" AS inspection_id, "componentId" AS component_id, score, "damageNotes" AS damage_notes FROM "InspectionItem" WHERE "inspectionId" = bucket.inspection_id
+      - SELECT id, "inspectionId" AS inspection_id, "componentId" AS component_id, phase, "storageKey" AS storage_key, "thumbnailKey" AS thumbnail_key FROM "InspectionPhoto" WHERE "inspectionId" = bucket.inspection_id
+
+  user_sites:
+    parameters: SELECT "siteId" AS site_id FROM "UserSiteAssignment" WHERE "userId" = request.user_id()
+    data:
+      - SELECT id, name, slug, "organizationId" AS organization_id, "archivedAt" AS archived_at, "createdAt" AS created_at, "updatedAt" AS updated_at FROM "Site" WHERE id = bucket.site_id
+      - SELECT id, "siteId" AS site_id, name, description, "sortOrder" AS sort_order, "organizationId" AS organization_id, "createdAt" AS created_at, "updatedAt" AS updated_at FROM "Section" WHERE "siteId" = bucket.site_id
+      - SELECT id, name, "sortOrder" AS sort_order, "siteId" AS site_id, "createdAt" AS created_at, "updatedAt" AS updated_at FROM "ComponentTemplate" WHERE "siteId" = bucket.site_id
+      - SELECT id, "userId" AS user_id, "siteId" AS site_id, "sectionId" AS section_id, "cellId" AS cell_id, "scopeKey" AS scope_key, "createdAt" AS created_at, "updatedAt" AS updated_at FROM "UserSiteAssignment" WHERE "siteId" = bucket.site_id
+
+  user_section_cells:
+    parameters:
+      - SELECT "sectionId" AS section_id FROM "UserSiteAssignment" WHERE "userId" = request.user_id() AND "sectionId" IS NOT NULL
+      - SELECT "sectionId" AS section_id FROM "UserSectionSync" WHERE "userId" = request.user_id()
+    data:
+      - SELECT id, "cellNumber" AS cell_number, "cellType" AS cell_type, description, "imageUrl" AS image_url, "sectionId" AS section_id, "createdAt" AS created_at, "updatedAt" AS updated_at FROM "FlotationCell" WHERE "sectionId" = bucket.section_id
+
+  user_assigned_cells:
+    parameters: SELECT "cellId" AS cell_id FROM "UserSiteAssignment" WHERE "userId" = request.user_id() AND "cellId" IS NOT NULL
+    data:
+      - SELECT id, "cellNumber" AS cell_number, "cellType" AS cell_type, description, "imageUrl" AS image_url, "sectionId" AS section_id, "createdAt" AS created_at, "updatedAt" AS updated_at FROM "FlotationCell" WHERE id = bucket.cell_id
+
+  org_sites:
+    parameters: SELECT id AS site_id FROM "Site" WHERE "organizationId" = request.jwt() ->> 'organization_id' AND "archivedAt" IS NULL
+    data:
+      - SELECT id, name, slug, "organizationId" AS organization_id, "archivedAt" AS archived_at, "createdAt" AS created_at, "updatedAt" AS updated_at FROM "Site" WHERE id = bucket.site_id
+      - SELECT id, "siteId" AS site_id, name, description, "sortOrder" AS sort_order, "organizationId" AS organization_id, "createdAt" AS created_at, "updatedAt" AS updated_at FROM "Section" WHERE "siteId" = bucket.site_id
+      - SELECT id, name, "sortOrder" AS sort_order, "siteId" AS site_id, "createdAt" AS created_at, "updatedAt" AS updated_at FROM "ComponentTemplate" WHERE "siteId" = bucket.site_id
+
+  org_section_cells:
+    parameters: SELECT id AS section_id FROM "Section" WHERE "organizationId" = request.jwt() ->> 'organization_id'
+    data:
+      - SELECT id, "cellNumber" AS cell_number, "cellType" AS cell_type, description, "imageUrl" AS image_url, "sectionId" AS section_id, "createdAt" AS created_at, "updatedAt" AS updated_at FROM "FlotationCell" WHERE "sectionId" = bucket.section_id
+
+  org_submitted_inspections:
+    parameters: SELECT id AS inspection_id FROM "Inspection" WHERE status = 'SUBMITTED' AND "organizationId" = request.jwt() ->> 'organization_id'
+    data:
+      - SELECT id, "cellId" AS cell_id, "artisanId" AS artisan_id, "inspectionDate" AS inspection_date, status, "organizationId" AS organization_id, "createdAt" AS created_at, "updatedAt" AS updated_at FROM "Inspection" WHERE id = bucket.inspection_id
+      - SELECT id, "inspectionId" AS inspection_id, "componentId" AS component_id, score, "damageNotes" AS damage_notes FROM "InspectionItem" WHERE "inspectionId" = bucket.inspection_id
+      - SELECT id, "inspectionId" AS inspection_id, "componentId" AS component_id, phase, "storageKey" AS storage_key, "thumbnailKey" AS thumbnail_key FROM "InspectionPhoto" WHERE "inspectionId" = bucket.inspection_id

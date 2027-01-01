@@ -1,0 +1,74 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "ui": "tui",
+  "globalPassThroughEnv": [
+    "DATABASE_URL",
+    "RATE_LIMIT_DISABLED",
+    "PG_BOSS_DISABLED"
+  ],
+  "tasks": {
+    "build": {
+      "dependsOn": [
+        "^build",
+        "@repo/theme#build",
+        "@repo/database#db:generate"
+      ],
+      "inputs": ["$TURBO_DEFAULT$", ".env*"],
+      "outputs": ["dist/**"]
+    },
+    "db:generate": {
+      "inputs": ["prisma/**", "prisma.config.ts", "package.json"],
+      "outputs": ["generated/**"]
+    },
+    "@repo/theme#build": {
+      "dependsOn": [],
+      "inputs": ["$TURBO_DEFAULT$", ".env*"],
+      "outputs": ["dist/**"]
+    },
+    "lint:eslint": {
+      "dependsOn": ["^lint:eslint"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "eslint.config.*",
+        "../../eslint.config.mjs",
+        "../../eslint.shared.mjs",
+        "../../eslint.oxlint-dedupe.mjs",
+        "../../.oxlintrc.json"
+      ]
+    },
+    "format:check": {
+      "dependsOn": ["^format:check"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "../../.prettierrc",
+        "../../.prettierignore"
+      ]
+    },
+    "lint": {
+      "dependsOn": ["^lint"],
+      "cache": false,
+      "outputs": []
+    },
+    "format": {
+      "dependsOn": ["^format"],
+      "cache": false
+    },
+    "typecheck": {
+      "dependsOn": ["^typecheck", "@repo/database#db:generate"]
+    },
+    "dev": {
+      "dependsOn": ["@repo/theme#build"],
+      "cache": false,
+      "persistent": true
+    },
+    "test": {
+      "dependsOn": ["^test", "@repo/database#db:generate"],
+      "inputs": ["$TURBO_DEFAULT$", "**/*.test.ts", "**/*.test.tsx"]
+    },
+    "test:coverage": {
+      "dependsOn": ["^test:coverage", "@repo/database#db:generate"],
+      "inputs": ["$TURBO_DEFAULT$", "**/*.test.ts", "**/*.test.tsx"],
+      "outputs": ["coverage/**"]
+    }
+  }
+}

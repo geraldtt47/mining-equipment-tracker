@@ -1,0 +1,20 @@
+{
+  "mcpServers": {
+    "context7": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "@upstash/context7-mcp"
+      ]
+    },
+    "fallow": {
+      "type": "stdio",
+      "command": "bunx",
+      "args": ["--package", "fallow", "fallow-mcp"],
+      "env": {
+        "FALLOW_TIMEOUT_SECS": "300"
+      }
+    }
+  }
+}

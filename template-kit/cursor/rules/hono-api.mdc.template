@@ -1,0 +1,31 @@
+---
+description: Hono API on Bun — auth mount, versioning, session checks
+globs: apps/api/**
+alwaysApply: false
+---
+
+# Hono API (apps/api)
+
+Used when `DATABASE_PROVIDER=postgres` (or `mongodb`). **Not used** for Convex MVP.
+
+## Structure
+
+- Entry: `apps/api/src/index.ts` — Hono app, CORS, health check
+- Auth: mount `@repo/auth` via `mountAuthOnHono` at `/auth/*` — do not duplicate plugin config here
+- Product routes: `/v1/*` first stable API; add `/v2/*` for breaking changes
+
+## Authorization
+
+- Resolve session with `auth.api.getSession({ headers })` from `@repo/auth`
+- Call `@{{PRODUCT_PACKAGE}}` repository factories — not raw Prisma in route handlers when avoidable
+
+## Validation
+
+- Zod `.safeParse()` on request bodies; shared schemas from product package
+
+## ESLint
+
+- No `any`; destructure session (`const { user } = session`)
+- No `$queryRawUnsafe` / `$executeRawUnsafe`
+
+Follow `nextjs-server-api` patterns where applicable (auth, validation shape) adapted for Hono.

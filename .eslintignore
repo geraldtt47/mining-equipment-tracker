@@ -1,0 +1,5 @@
+.agents/
+.kilocode/
+node_modules/
+dist/
+build/

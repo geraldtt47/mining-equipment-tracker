@@ -1,0 +1,26 @@
+{
+  "name": "@repo/feature-web-assignments",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./widgets": "./src/widgets/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@repo/domain-assignments": "workspace:*",
+    "@repo/domain-hierarchy": "workspace:*",
+    "@repo/shared": "workspace:*",
+    "@repo/ui": "workspace:*",
+    "@tanstack/react-query": "^5.101.4",
+    "react": "^19.2.6",
+    "react-dom": "^19.2.6"
+  },
+  "devDependencies": {
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "typescript": "~6"
+  }
+}

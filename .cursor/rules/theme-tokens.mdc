@@ -1,0 +1,27 @@
+---
+description: Design tokens must come from @repo/theme compile output, not app-level hardcoding.
+globs: "apps/**/*.{ts,tsx,css},packages/theme/**"
+alwaysApply: false
+---
+
+# Theme tokens
+
+## `@repo/theme` layout (source of truth)
+
+| Path | Purpose |
+|------|---------|
+| `packages/theme/src/presets/` | Color + radius per ShadCN preset (`lyra.ts`, `mira.ts`, …) |
+| `packages/theme/src/fonts/` | `fontStacks` registry + `stacks/*.ts` (web Fontsource + native loader) |
+| `packages/theme/src/types/` | `ThemePreset`, `FontStack`, `NativeFontLoader` |
+
+- **Colors / radius:** edit `src/presets/<name>.ts`, then `bun run theme:build` or `bun run theme:set -- <name>`.
+- **Typography:** register stacks in `src/fonts/index.ts`; assign on a preset with `fonts: fontStacks.outfit` (or `fontStacks.inter` after adding a stack). See “Adding a font stack” in [packages/theme/README.md](../../packages/theme/README.md).
+- **Do not** use removed `src/tokens/` — presets, fonts, and types are split as above.
+
+## App consumption
+
+- **Web/desktop:** consume via `@repo/ui/globals.css` only — do not `@import` Fontsource or set `--font-sans` / radius scale in `apps/*`.
+- **Mobile:** `@repo/ui-mobile/global.css` + `useThemeFonts()` in root layout — do not hardcode font family names in screens.
+- **No raw hex** in app presentation code; use semantic Tailwind/Uniwind token classes.
+
+See [packages/theme/README.md](../../packages/theme/README.md) and [docs/manual/05-theme-and-brand.md](../../docs/manual/05-theme-and-brand.md).

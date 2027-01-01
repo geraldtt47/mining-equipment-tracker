@@ -1,0 +1,115 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "options": {},
+  "plugins": ["typescript"],
+  "ignorePatterns": [
+    "**/node_modules/**",
+    "**/dist/**",
+    "**/build/**",
+    "**/.next/**",
+    "**/out/**",
+    "graphify-out/**",
+    "**/*.d.ts",
+    "**/next-env.d.ts",
+    ".cursor/**",
+    ".agents/**",
+    "**/template-kit/**",
+    "scripts/archive/**"
+  ],
+  "rules": {
+    "eqeqeq": "warn",
+    "complexity": ["warn", 10],
+    "max-depth": ["warn", 3],
+    "no-nested-ternary": "warn",
+    "no-unneeded-ternary": "warn",
+    "prefer-destructuring": "error",
+    "typescript/no-unused-vars": [
+      "warn",
+      { "argsIgnorePattern": "^_", "varsIgnorePattern": "^_" }
+    ],
+    "id-length": [
+      "warn",
+      {
+        "min": 2,
+        "exceptions": ["i", "j", "x", "y", "n", "_"],
+        "properties": "never"
+      }
+    ]
+  },
+  "overrides": [
+    {
+      "files": ["apps/**/*.{js,jsx,ts,tsx}"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "@repo/database",
+                "message": "Architectural boundary: apps must not import @repo/database directly — use headless hooks or API routes."
+              },
+              {
+                "name": "@repo/database/script",
+                "message": "Architectural boundary: apps must not import @repo/database directly — use headless hooks or API routes."
+              },
+              {
+                "name": "@repo/ui",
+                "message": "Architectural boundary: mobile must use @repo/ui-mobile, not DOM @repo/ui."
+              },
+              {
+                "name": "@prisma/client",
+                "message": "Apps must not import @prisma/client directly — use @repo/database or product repositories."
+              },
+              {
+                "name": "convex/react",
+                "message": "Apps must not import convex/react — use @repo/database/headless or product headless hooks."
+              },
+              {
+                "name": "sonner",
+                "message": "Import toast from @/lib/toast.ts instead of sonner — only apps/web/src/lib/toast.ts may import sonner for imperative toasts."
+              }
+            ],
+            "patterns": [
+              {
+                "group": ["convex/_generated/*"],
+                "message": "Apps must not import convex/_generated — use @repo/database/headless or product headless hooks."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["apps/web/src/lib/toast.ts"],
+      "rules": {
+        "no-restricted-imports": "off"
+      }
+    },
+    {
+      "files": ["apps/api/scripts/**"],
+      "rules": {
+        "no-restricted-imports": "off"
+      }
+    },
+    {
+      "files": ["apps/api/**/*.{ts,tsx}"],
+      "rules": {
+        "no-restricted-imports": "off",
+        "complexity": "off",
+        "max-depth": "off",
+        "id-length": "off"
+      }
+    },
+    {
+      "files": ["apps/web/**/*.{ts,tsx}"],
+      "rules": {
+        "complexity": "off",
+        "eqeqeq": "off",
+        "max-depth": "off",
+        "no-nested-ternary": "off",
+        "prefer-destructuring": "off",
+        "id-length": "off"
+      }
+    }
+  ]
+}

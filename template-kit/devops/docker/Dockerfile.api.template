@@ -1,0 +1,22 @@
+# Hono API container — used when DATABASE_PROVIDER=postgres and apps/api is enabled.
+# Build from monorepo root:
+#   docker build -f apps/api/Dockerfile -t {{PROJECT_SLUG}}-api .
+
+FROM oven/bun:1.2 AS base
+WORKDIR /app
+
+# Copy workspace manifests first for layer caching
+COPY package.json bun.lock ./
+COPY apps/api/package.json ./apps/api/
+COPY packages ./packages
+
+RUN bun install --frozen-lockfile
+
+COPY apps/api ./apps/api
+COPY turbo.json ./
+
+ENV NODE_ENV=production
+EXPOSE 8000
+
+WORKDIR /app/apps/api
+CMD ["bun", "run", "src/index.ts"]

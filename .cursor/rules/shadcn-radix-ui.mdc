@@ -1,0 +1,44 @@
+---
+description: shadcn/ui components in @repo/ui use Radix UI primitives by default — not Base UI
+alwaysApply: false
+globs: packages/ui/**,apps/web/**,apps/storybook/**
+---
+
+# shadcn/ui — Radix UI default
+
+ConMon’s web shadcn stack is **Radix UI** (`radix-ui` package). `@repo/ui` uses the **radix-vega** style ([`packages/ui/components.json`](../../packages/ui/components.json)).
+
+## Default rule
+
+When adding or composing shadcn components:
+
+1. **Use Radix UI primitives** from `@repo/ui` (Dialog, Popover, AlertDialog, Select, etc.).
+2. **Prefer established Radix patterns** already in the repo — e.g. searchable select = **Popover + Command** (`cmdk`), not Base UI Combobox.
+3. **Install via shadcn CLI** into `packages/ui` with the Radix-backed preset (see `packages/theme/README.md`: `shadcn init … -b radix`).
+
+## Exceptions (rare)
+
+Use a non-Radix primitive **only** when Radix cannot meet the requirement (accessibility gap, blocking bug, missing primitive). When you do:
+
+- Prefer composition with existing `@repo/ui` pieces first.
+- Document **why** Radix was insufficient in the PR / ADR note.
+- Do **not** introduce Base UI for convenience when a Radix + cmdk pattern already exists.
+
+## Do not
+
+- Default to `@base-ui/react` for new shadcn-style components.
+- Assume shadcn registry examples that ship Base UI apply to this repo without adaptation.
+- Mix Radix and Base UI for the same interaction pattern in one feature (e.g. Popover select in one dialog, Base UI Combobox in another).
+
+## Examples in this repo
+
+| Pattern | Building blocks |
+|---------|-----------------|
+| Confirm destructive action | `AlertDialog` (Radix) |
+| Searchable artisan picker | `Popover` + `Command` |
+| Modal form | `Dialog` (Radix) |
+| Dropdown filters | `Select` (Radix) |
+
+## Mobile
+
+`@repo/ui-mobile` uses React Native primitives (RNR + Uniwind), not Radix — this rule applies to **web/desktop** (`packages/ui`, `apps/web`, `apps/storybook`) only.

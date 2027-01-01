@@ -1,0 +1,26 @@
+---
+description: Merge MCP servers into repo Cursor config without dropping existing ones
+alwaysApply: false
+globs: .cursor/mcp.json,.mcp.json
+---
+
+# Repo MCP config edits
+
+When editing [`.cursor/mcp.json`](../mcp.json) or root [`.mcp.json`](../../.mcp.json):
+
+- Read the whole file first.
+- Add or change only the requested server.
+- Never replace the file with a config that contains fewer servers than it already has.
+- Keep every existing server, argument, env var, and header. Do not print secret values in chat or commits.
+- **Never commit API keys, tokens, or passwords** — use env vars documented in [`.env.example`](../../.env.example); developers set values locally or in Cursor user MCP overrides.
+- After writing, confirm the server count is greater than or equal to the count before the edit. If it dropped, restore the previous servers before finishing.
+
+```json
+// Forbidden: a file that contains only the new server
+{ "mcpServers": { "new-server": { "url": "https://example.com/mcp" } } }
+
+// Required: insert the new server into the existing mcpServers object
+{ "mcpServers": { "existing-server": {}, "new-server": { "url": "https://example.com/mcp" } } }
+```
+
+For personal-only servers (Stitch, Open Design, Paystack, etc.), prefer the user-global `~/.cursor/mcp.json` and merge into repo files only when the team shares the same non-secret setup.

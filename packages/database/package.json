@@ -1,0 +1,31 @@
+{
+  "name": "@repo/database",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "db:generate": "bun prisma generate",
+    "db:migrate": "bun --env-file=../../.env prisma migrate dev",
+    "db:reset": "bun --env-file=../../.env prisma migrate reset --force",
+    "db:deploy": "bun prisma migrate deploy",
+    "db:studio": "prisma studio",
+    "typecheck": "tsc --noEmit",
+    "seed": "bun prisma/seed.ts",
+    "seed:admin-only": "bun src/seed-admin-only.ts"
+  },
+  "dependencies": {
+    "@prisma/adapter-pg": "^7.0.0",
+    "@prisma/client": "^7.0.0",
+    "dotenv": "^17.4.2",
+    "pg": "^8.16.0",
+    "prisma": "^7.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24",
+    "@types/pg": "^8.11.0",
+    "typescript": "~6"
+  }
+}

@@ -1,0 +1,74 @@
+import { defineConfig, devices } from '@playwright/test';
+import path from 'path';
+import { fileURLToPath } from 'url';
+
+import { loadTestEnv } from './lib/load-test-env';
+
+const e2eRoot = path.dirname(fileURLToPath(import.meta.url));
+
+loadTestEnv();
+
+const testBaseUrl = process.env.PLAYWRIGHT_TEST_BASE_URL || '{{PLAYWRIGHT_BASE_URL}}';
+
+function buildWebServerEnv(): NodeJS.ProcessEnv {
+  const sharedEnv: NodeJS.ProcessEnv = {
+    ...process.env,
+    DATABASE_URL: process.env.DATABASE_URL,
+    BETTER_AUTH_SECRET: process.env.BETTER_AUTH_SECRET,
+    BETTER_AUTH_URL: process.env.BETTER_AUTH_URL || testBaseUrl,
+    NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL || testBaseUrl,
+  };
+
+  const optionalKeys = [
+    'OPENAI_API_KEY',
+    'STORAGE_PROVIDER',
+    'MINIO_ENDPOINT',
+    'MINIO_ACCESS_KEY',
+    'MINIO_SECRET_KEY',
+    'MINIO_REGION',
+    'STORAGE_BUCKET_KB_DOCUMENTS',
+    'STORAGE_AUTO_CREATE_BUCKETS',
+    'VECTOR_PROVIDER',
+    'EMBEDDING_MODEL',
+  ] as const;
+
+  for (const key of optionalKeys) {
+    const value = process.env[key];
+    if (value) {
+      sharedEnv[key] = value;
+    }
+  }
+
+  return sharedEnv;
+}
+
+export default defineConfig({
+  testDir: './tests',
+  fullyParallel: false,
+  forbidOnly: !!process.env.CI,
+  retries: process.env.CI ? 2 : 0,
+  workers: 1,
+  reporter: [['html'], ['list']],
+  timeout: 60 * 1000,
+
+  use: {
+    baseURL: testBaseUrl,
+    trace: 'on-first-retry',
+    screenshot: 'only-on-failure',
+    video: 'retain-on-failure',
+  },
+
+  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+
+  webServer: {
+    command: '{{DEV_COMMAND}}',
+    cwd: path.resolve(e2eRoot, '..'),
+    url: testBaseUrl,
+    reuseExistingServer: !process.env.CI && process.env.E2E_REUSE_DEV_SERVER === '1',
+    timeout: 120 * 1000,
+    env: buildWebServerEnv(),
+  },
+
+  globalSetup: path.resolve(e2eRoot, './lib/global-setup.ts'),
+  globalTeardown: path.resolve(e2eRoot, './lib/global-teardown.ts'),
+});

@@ -1,0 +1,64 @@
+
+Website Data Capture Specification
+Workflow
+
+Reception logs in ? captures data ? submits.
+
+System saves record ? sends email to Manager.
+
+Manager reviews via email or dashboard ? checks analytics.
+
+Admin adjusts fields/configuration as needed.
+
+
+Purpose: Capture operational data directly into the system.
+
+Features:
+
+Secure login with username/password.
+
+"Simple, guided form interface for entering flotation cell data (e.g., disperser, rotor, draft tube conditions)."
+
+Ability to upload supporting files/photos.
+
+Submission triggers automatic logging of the record.
+
+Manager Role
+
+Purpose: Oversight and analytics.
+
+Features:
+
+"Automatic email notification after each data capture, including summary of conditions."
+
+Secure login to view historical records.
+
+"Dashboard with analytics and heat maps (e.g., component condition trends, defect counts)."
+
+"Export options (CSV, PDF) for reporting."
+
+Admin Role
+
+Purpose: Configuration and system management.
+
+Features:
+
+Secure login with elevated privileges.
+
+"Ability to configure data capture fields (e.g., add/remove components like disperser, rotor, draft tube)."
+
+"Manage user accounts and roles (Reception, Manager, Admin)."
+
+"Control notification settings (e.g., which managers receive emails)."
+
+"System maintenance tools (backup, audit logs)."
+
+Workflow
+
+Reception logs in ? captures data ? submits.
+
+System saves record ? sends email to Manager.
+
+Manager reviews via email or dashboard ? checks analytics.
+
+Admin adjusts fields/configuration as needed.

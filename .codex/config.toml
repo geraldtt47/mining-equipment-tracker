@@ -1,0 +1,17 @@
+[mcp_servers.context7]
+command = "npx"
+args = [
+    "-y",
+    "@upstash/context7-mcp",
+]
+
+[mcp_servers.fallow]
+command = "bunx"
+args = [
+    "--package",
+    "fallow",
+    "fallow-mcp",
+]
+
+[mcp_servers.fallow.env]
+FALLOW_TIMEOUT_SECS = "300"

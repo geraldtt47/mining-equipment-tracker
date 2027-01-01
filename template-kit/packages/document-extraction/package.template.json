@@ -1,0 +1,23 @@
+{
+  "name": "@repo/document-extraction",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "type-check": "tsc --noEmit",
+    "test": "bun test src"
+  },
+  "dependencies": {
+    "docling-sdk": "^2.0.6",
+    "mammoth": "^1.9.0",
+    "pdf-parse": "^2.4.5"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "@types/pdf-parse": "^1.1.5",
+    "typescript": "^5"
+  }
+}

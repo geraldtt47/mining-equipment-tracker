@@ -1,0 +1,4 @@
+appId: com.assetconmon.tracker
+env:
+  AUTH_EMAIL: test@example.com
+  AUTH_PASSWORD: TestPassword123!

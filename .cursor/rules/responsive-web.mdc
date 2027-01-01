@@ -1,0 +1,45 @@
+---
+description: Mobile-first responsive layout for web apps, landing pages, and marketing sites
+alwaysApply: false
+globs: apps/web/**,packages/ui/**,apps/storybook/**
+---
+
+# Responsive web UI
+
+**Default:** mobile-first. Base styles target small screens; add `sm:`, `md:`, `lg:`, `xl:` only when layout must change at a breakpoint.
+
+## Layout
+
+- Prefer `flex` / `grid` with `flex-wrap`, `min-w-0`, and `gap-*` over fixed pixel widths.
+- Page shells: `w-full max-w-* mx-auto px-4 sm:px-6 lg:px-8` (or `container` when the app already uses it).
+- Side-by-side sections → stack on small screens (`flex-col md:flex-row`, `grid-cols-1 md:grid-cols-2`).
+- Avoid horizontal page scroll — use `overflow-x-hidden` on shells only when clipping is intentional; fix the cause (wide children, missing `min-w-0`, unbroken text).
+
+## Typography & spacing
+
+- Scale type and spacing across breakpoints (`text-sm md:text-base`, `py-8 md:py-16`).
+- Long headings: `text-balance` or `text-pretty`; hero copy should not overflow narrow viewports.
+- Touch targets ≥ 44×44px on mobile (`min-h-11 min-w-11` or `size-11` for icon buttons).
+
+## Media & components
+
+- **Tabs:** use the default pill style from `@repo/ui/components/tabs` — `<TabsList>` with no `variant` prop (`bg-muted`, `rounded-lg`, `p-[3px]`, active trigger on elevated background). Do not use `variant="line"` in ConMon unless a design review explicitly calls for underline tabs.
+- Images: `w-full h-auto`, `object-cover`, `aspect-*` / `aspect-ratio` — never rely on fixed height alone.
+- Tables, charts, wide toolbars: wrap in `overflow-x-auto` or provide a stacked/card fallback below `md`.
+- Modals/dialogs: respect `max-w-[calc(100%-2rem)]` patterns from `@repo/ui`; full-screen or drawer on small viewports when content is dense.
+
+## Landing pages & marketing
+
+- Hero, feature grids, pricing, and CTAs must read cleanly at **320px**, **768px**, and **1280px+**.
+- Navigation: collapsible menu or sheet below `md` — do not squeeze inline nav links.
+- Full-bleed sections still need horizontal padding; background can span edge-to-edge, content should not.
+
+## Do not
+
+- Ship desktop-only layouts (`w-[1200px]`, multi-column grids without a mobile stack).
+- Hide critical content on mobile with `hidden md:block` unless an equivalent mobile path exists.
+- Use raw viewport units for layout height without considering mobile browser chrome (`min-h-svh` / `dvh` over bare `vh` when full viewport height matters).
+
+## Verify
+
+When changing layout-heavy UI, mentally check narrow phone, tablet, and desktop widths before finishing.

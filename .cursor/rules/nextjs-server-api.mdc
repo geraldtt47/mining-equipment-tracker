@@ -1,0 +1,62 @@
+---
+description: Next.js API route handler design, authentication, and authorization patterns
+alwaysApply: false
+globs: apps/web/app/api/**,apps/web/lib/**
+---
+
+# API Design & Authorization
+
+- Follow repository-wide naming, readability, and comment rules in `.cursor/rules/code-standards.mdc` (Copilot mirror: `.github/instructions/code-standards.instructions.md`).
+
+## Route Conventions
+
+- API routes live in `apps/web/app/api/` and follow the Next.js App Router convention — each route is a `route.ts` file exporting named `GET`, `POST`, `PUT`, `PATCH`, `DELETE` async functions.
+- All API routes require authentication unless explicitly public (e.g. the login/auth endpoints handled by Better Auth at `/api/auth/*`).
+- Session-protected routes must validate the session at the top of the handler using `auth()` from `@/lib/auth` (server-side) or check `authClient.useSession()` on the client.
+- **Shared types for request/response**: use interfaces and types from `@repo/types` to type API inputs and route handler responses. This keeps the server response shape in sync with what the client expects.
+  - **Shared request schemas**: define Zod request payload schemas in `packages/schemas/src/` and import them in route handlers. Use `.parse()` or `.safeParse()` for validation.
+
+  ```ts
+  import type { ChatSession } from "@repo/types";
+  import { newSessionSchema } from "@repo/schemas";
+  import { NextRequest, NextResponse } from "next/server";
+
+  export async function POST(request: NextRequest) {
+    const session = await auth();
+    if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
+    const body = await request.json();
+    const parsed = newSessionSchema.safeParse(body);
+    if (!parsed.success) return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
+
+    const chatSession: ChatSession = await createSession(parsed.data, session.user.id);
+    return NextResponse.json(chatSession);
+  }
+  ```
+
+- Keep route handlers focused on business logic. Offload session validation to a shared helper to avoid repetition.
+- Prefer destructuring returned values from objects and helper results for readability (e.g., `const { user } = session`).
+- Use `NextRequest` and `NextResponse` from `next/server` — do not use raw `Request`/`Response` unless Next.js requires it.
+
+## Auth Integration
+
+- Import `auth` from `@/lib/auth` for server-side session access (server components, route handlers).
+- Import `authClient` from `@/lib/auth-client` for client-side session access (`authClient.useSession()`).
+- Better Auth handles all auth routes at `/api/auth/*` — do not create custom login/logout routes.
+
+## ESLint Compliance
+
+All generated API route code must comply with the project ESLint config (`apps/web/eslint.config.mjs`). Key rules:
+
+- **`prefer-destructuring`** (error): destructure object properties. `const { user } = session` not `session.user`.
+- **`@typescript-eslint/no-unused-vars`** (warn): remove unused variables. Prefix with `_` to intentionally ignore. For catch clauses, use optional catch binding `catch { }` instead of `catch (_e) { }`.
+- **`@typescript-eslint/no-explicit-any`** (error): never use `any` type. Use `Record<string, unknown>`, `unknown`, or a specific interface. For `JSON.parse` results cast to `Record<string, unknown>`.
+- **`no-eval` / `no-new-func`** (error): never use `eval()` or `new Function()`.
+- **`no-restricted-syntax` — `$queryRawUnsafe` / `$executeRawUnsafe`** (error): never call Prisma raw unsafe methods. Use parameterized queries or the Prisma query builder.
+- **`no-restricted-imports` — `child_process`** (error): never import `child_process` in application code.
+
+
+
+
+
+

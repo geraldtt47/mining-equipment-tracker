@@ -1,0 +1,49 @@
+---
+description: Data fetching patterns using TanStack Query in the Vite web app (and Tauri desktop bundle)
+alwaysApply: false
+globs: apps/web/**
+---
+
+# Data Fetching (TanStack Query)
+
+- Follow repository-wide naming, readability, and comment rules in `.cursor/rules/code-standards.mdc` (Copilot mirror: `.github/instructions/code-standards.instructions.md`).
+
+- **TanStack Query** (`@tanstack/react-query`) — all server state goes through `useQuery` / `useMutation`. The shared `QueryProvider` lives in `@repo/shared/query` (re-exported from `apps/web/src/lib/query-provider.tsx`).
+- **HTTP** — use `@repo/shared/http` (`apiRequest`, `HeadlessApiError`) or domain hooks from `@repo/domain-*/api`. Configure base URL via `setHeadlessConfig` in `apps/web/src/main.tsx`.
+- **Shared response types** — import DTOs from `@repo/domain-*/schemas` (not ad-hoc duplicates).
+- **Shared request payloads** — import Zod schemas from `@repo/domain-*/schemas`.
+- **Error handling** — catch `HeadlessApiError` from `@repo/shared/http` (status, code, message).
+
+```tsx
+import type { SiteDto } from "@repo/domain-hierarchy/schemas"
+import { useSitesQuery } from "@repo/domain-hierarchy/api"
+
+const { data: sites, isLoading, error } = useSitesQuery()
+```
+
+## Local state vs server state
+
+- **Never** use `useEffect` + `useState` for server/async data — always use `useQuery` / `useMutation`.
+- **`useState` is correct** for local UI state: modal open, active tab, search input before debounce, layout measurements.
+
+## Adding a new API surface
+
+When integrating a third-party API, add hooks in the matching `@repo/domain-*/api` module using `apiRequest` from `@repo/shared/http`.
+
+## Query and mutation conventions
+
+- Query keys: use descriptive string arrays, e.g. `["sessions"]`, `["messages", threadId]`.
+- Mutations that change server state must call `queryClient.invalidateQueries()` with the relevant key after success.
+- Prefer destructuring returned values from hooks: `const { mutate, isPending } = useMutation(...)`.
+- Use `isLoading` (not `isPending`) to gate skeleton rendering — `isLoading` is only `true` on the first fetch, avoiding skeleton flashes on background refetches.
+- Handle errors with an early return before the main JSX to keep the happy path clean.
+- **Self-contained child mutations**: when a component owns a specific action (e.g., delete session), it encapsulates its own `useMutation` internally. Only hoist a mutation to the page when its state must be shared with sibling components.
+
+## Desktop (Tauri)
+
+Tauri desktop loads the same Vite bundle — follow these rules identically. No separate desktop data-fetching rule set.
+
+## ESLint Compliance
+
+- **`prefer-destructuring`** (error): always destructure from objects. Use `const { data } = useQuery(...)` and `const { mutate, isPending } = useMutation(...)`.
+- **`@typescript-eslint/no-unused-vars`** (warn): remove unused variables. Prefix with `_` to intentionally ignore (`_unusedParam`).

@@ -1,0 +1,188 @@
+{
+  "version": 1,
+  "description": "Files installed by template-kit/scripts/install-kit.ts",
+  "ai": {
+    "templates": [
+      "ai/AGENTS.template.md",
+      "ai/copilot-instructions.template.md",
+      "ai/CONTEXT.template.md"
+    ],
+    "outputs": {
+      "AGENTS.template.md": "AGENTS.md",
+      "copilot-instructions.template.md": ".github/copilot-instructions.md",
+      "CONTEXT.template.md": "CONTEXT.md"
+    },
+    "copiedDocs": [
+      "docs/template-kit.md",
+      "docs/ai-instructions-sync.md",
+      "docs/testing/e2e-test-database.template.md"
+    ],
+    "copiedDocOutputs": {
+      "docs/testing/e2e-test-database.template.md": "docs/testing/e2e-test-database.md"
+    },
+    "copiedScripts": ["scripts/sync-ai-instructions.ts"]
+  },
+  "productDocs": {
+    "description": "Whole-product narrative and plans skeleton (installed with AI context)",
+    "templates": [
+      "docs/product/project-summary.template.md",
+      "docs/product/project-scope.template.md",
+      "docs/product/project-tech-stack.template.md",
+      "docs/product/project-user-flows.template.md",
+      "docs/product/project-implementation-plan.template.md"
+    ],
+    "outputs": {
+      "docs/product/project-summary.template.md": "docs/product/project-summary.md",
+      "docs/product/project-scope.template.md": "docs/product/project-scope.md",
+      "docs/product/project-tech-stack.template.md": "docs/product/project-tech-stack.md",
+      "docs/product/project-user-flows.template.md": "docs/product/project-user-flows.md",
+      "docs/product/project-implementation-plan.template.md": "docs/product/project-implementation-plan.md",
+      "plans/README.template.md": "plans/README.md"
+    },
+    "featureTemplateDir": "plans/feature-template",
+    "featureTemplateOutput": "plans/_feature-template"
+  },
+  "cursor": {
+    "staticRules": [
+      "cursor/rules/code-standards.mdc",
+      "cursor/rules/agent-communication.mdc",
+      "cursor/rules/dda-architecture.mdc",
+      "cursor/rules/eslint-precommit.mdc"
+    ],
+    "postgresRules": ["cursor/rules/testing-e2e.mdc"],
+    "templateRules": [
+      "cursor/rules/00-project-overview.mdc.template",
+      "cursor/rules/vite-dashboard.mdc.template",
+      "cursor/rules/hono-api.mdc.template",
+      "cursor/rules/nextjs-marketing.mdc.template",
+      "cursor/rules/expo-mobile.mdc.template"
+    ],
+    "conditionalRules": {
+      "dashboard": "vite-dashboard.mdc",
+      "api": "hono-api.mdc",
+      "marketing": "nextjs-marketing.mdc",
+      "mobile": "expo-mobile.mdc"
+    }
+  },
+  "devops": {
+    "templates": [
+      "devops/docker/docker-compose.template.yml",
+      "devops/docker/Dockerfile.api.template",
+      "devops/github-workflows/ci-cd.template.yml"
+    ],
+    "qualityGate": [
+      "devops/eslint/eslint.shared.template.mjs",
+      "devops/eslint/eslint.config.template.mjs",
+      "devops/lintstagedrc.template.cjs",
+      "devops/husky/pre-commit.template",
+      "docs/HUSKY_MIGRATION.md"
+    ],
+    "qualityGateOutputs": {
+      "devops/eslint/eslint.shared.template.mjs": "eslint.shared.mjs",
+      "devops/eslint/eslint.config.template.mjs": "eslint.config.mjs",
+      "devops/lintstagedrc.template.cjs": ".lintstagedrc.cjs",
+      "devops/husky/pre-commit.template": ".husky/pre-commit",
+      "docs/HUSKY_MIGRATION.md": "docs/quality-gate.md"
+    },
+    "postgresDockerInit": [
+      "devops/docker/init.sql.template",
+      "devops/docker/init-test-db.sh.template"
+    ],
+    "postgresDockerInitOutputs": {
+      "devops/docker/init.sql.template": "init.sql",
+      "devops/docker/init-test-db.sh.template": "init-test-db.sh"
+    },
+    "outputs": {
+      "devops/docker/docker-compose.template.yml": "docker-compose.yml",
+      "devops/docker/Dockerfile.api.template": "apps/api/Dockerfile",
+      "devops/github-workflows/ci-cd.template.yml": ".github/workflows/ci-cd.yml"
+    },
+    "dokployStack": {
+      "description": "Installed when --database postgres and apps include dashboard + api",
+      "compose": [
+        "devops/compose/docker-compose.template.yml",
+        "devops/compose/docker-compose.dev.template.yml",
+        "devops/compose/docker-compose.staging.template.yml",
+        "devops/compose/docker-compose.prod.template.yml",
+        "devops/compose/.env.example.template"
+      ],
+      "composeOutputs": {
+        "devops/compose/docker-compose.template.yml": "compose/docker-compose.yml",
+        "devops/compose/docker-compose.dev.template.yml": "compose/docker-compose.dev.yml",
+        "devops/compose/docker-compose.staging.template.yml": "compose/docker-compose.staging.yml",
+        "devops/compose/docker-compose.prod.template.yml": "compose/docker-compose.prod.yml",
+        "devops/compose/.env.example.template": "compose/.env.example"
+      },
+      "docker": [
+        "devops/docker/Dockerfile.app.template",
+        "devops/docker/docker-entrypoint.sh.template",
+        "devops/docker/.dockerignore.template"
+      ],
+      "dockerOutputs": {
+        "devops/docker/Dockerfile.app.template": "docker/Dockerfile.app",
+        "devops/docker/docker-entrypoint.sh.template": "docker/docker-entrypoint.sh",
+        "devops/docker/.dockerignore.template": ".dockerignore"
+      },
+      "workflows": [
+        "devops/github-workflows/ci.template.yml",
+        "devops/github-workflows/deploy-staging.template.yml",
+        "devops/github-workflows/deploy-production.template.yml"
+      ],
+      "workflowOutputs": {
+        "devops/github-workflows/ci.template.yml": ".github/workflows/ci.yml",
+        "devops/github-workflows/deploy-staging.template.yml": ".github/workflows/deploy-staging.yml",
+        "devops/github-workflows/deploy-production.template.yml": ".github/workflows/deploy-production.yml"
+      },
+      "docsCopied": [
+        "docs/scaffold/README.md",
+        "docs/scaffold/template-repository-and-new-monorepo.md",
+        "docs/scaffold/branches-ci-and-environments.md",
+        "compose/README.md"
+      ]
+    }
+  },
+  "e2e": {
+    "description": "Playwright workspace with Postgres test DB isolation (--database postgres only)",
+    "templates": [
+      "e2e/.env.example.template",
+      "e2e/playwright.config.ts.template",
+      "e2e/package.json.template",
+      "e2e/README.md.template",
+      "e2e/lib/load-test-env.ts.template",
+      "e2e/lib/ensure-test-database.ts.template",
+      "e2e/lib/global-setup.ts.template",
+      "e2e/lib/global-teardown.ts.template",
+      "e2e/scripts/setup-test-db.ts.template",
+      "e2e/scripts/reset-test-db.ts.template"
+    ],
+    "outputs": {
+      "e2e/.env.example.template": "e2e/.env.example",
+      "e2e/playwright.config.ts.template": "e2e/playwright.config.ts",
+      "e2e/package.json.template": "e2e/package.json",
+      "e2e/README.md.template": "e2e/README.md",
+      "e2e/lib/load-test-env.ts.template": "e2e/lib/load-test-env.ts",
+      "e2e/lib/ensure-test-database.ts.template": "e2e/lib/ensure-test-database.ts",
+      "e2e/lib/global-setup.ts.template": "e2e/lib/global-setup.ts",
+      "e2e/lib/global-teardown.ts.template": "e2e/lib/global-teardown.ts",
+      "e2e/scripts/setup-test-db.ts.template": "e2e/scripts/setup-test-db.ts",
+      "e2e/scripts/reset-test-db.ts.template": "e2e/scripts/reset-test-db.ts"
+    }
+  },
+  "optional": {
+    "blueprintSource": "docs/architecture/domain-driven-architecture-full.md",
+    "blueprintOutput": "docs/architecture/dda-blueprint.md"
+  },
+  "packages": {
+    "description": "DDA domain package scaffolds (manual copy — not installed by default)",
+    "scaffolds": [
+      "packages/README.md",
+      "packages/projections/package.template.json",
+      "packages/projections/README.md",
+      "packages/knowledge-base/package.template.json",
+      "packages/knowledge-base/README.md",
+      "packages/payments/README.md",
+      "packages/auth/presets/default.preset.template.ts",
+      "packages/auth/presets/README.md"
+    ]
+  }
+}

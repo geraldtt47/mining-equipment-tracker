@@ -1,0 +1,31 @@
+# Production overlay — Traefik on Dokploy.
+# Router: {{TRAEFIK_ROUTER_PRODUCTION}} · Host: {{PROD_APP_HOST}}
+
+services:
+  app:
+    expose:
+      - "3000"
+    networks:
+      - dokploy-network
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.{{TRAEFIK_ROUTER_PRODUCTION}}.rule=Host(`{{PROD_APP_HOST}}`)
+      - traefik.http.routers.{{TRAEFIK_ROUTER_PRODUCTION}}.entrypoints=websecure
+      - traefik.http.routers.{{TRAEFIK_ROUTER_PRODUCTION}}.tls.certresolver=letsencrypt
+      - traefik.http.routers.{{TRAEFIK_ROUTER_PRODUCTION}}.middlewares={{TRAEFIK_ROUTER_PRODUCTION}}-sablier
+      - traefik.http.services.{{TRAEFIK_ROUTER_PRODUCTION}}.loadbalancer.server.port=3000
+      - traefik.docker.allownonrunning=true
+      - sablier.enable=true
+      - sablier.group={{SABLIER_GROUP_PRODUCTION}}
+      - traefik.http.middlewares.{{TRAEFIK_ROUTER_PRODUCTION}}-sablier.plugin.sablier.group={{SABLIER_GROUP_PRODUCTION}}
+      - traefik.http.middlewares.{{TRAEFIK_ROUTER_PRODUCTION}}-sablier.plugin.sablier.sablierUrl=${SABLIER_URL:-http://sablier:10000}
+      - traefik.http.middlewares.{{TRAEFIK_ROUTER_PRODUCTION}}-sablier.plugin.sablier.sessionDuration=${SABLIER_SESSION_DURATION:-15m}
+      - traefik.http.middlewares.{{TRAEFIK_ROUTER_PRODUCTION}}-sablier.plugin.sablier.dynamic.displayName={{PROJECT_NAME}}
+
+  db:
+    networks:
+      - dokploy-network
+
+networks:
+  dokploy-network:
+    external: true

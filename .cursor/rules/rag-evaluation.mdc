@@ -1,0 +1,21 @@
+---
+description: RAG evaluation harness for ConMon AI Analysis (rag:eval / eval/rag)
+globs: eval/rag/**,packages/rag-engine/**,apps/api/src/mastra/**,apps/api/src/lib/rag-eval-deps.ts,packages/domains/ai-analysis/src/services/**
+alwaysApply: false
+---
+
+# RAG evaluation
+
+When changing **embedding text**, **knowledge chunks**, **`@repo/rag-engine` retrieval**, **`vector-rag.ts`**, or eval prompts:
+
+1. Revectorize demo data if needed: `bun run seed:mining-demo:revectorize`
+2. Run `bun run rag:eval` (or `rag:eval:mock` for harness-only changes)
+3. Read `eval/rag/output/report.html` and the CLI pass narrative
+
+Full guide: [docs/testing/rag-evaluation.md](../../docs/testing/rag-evaluation.md)
+
+- Harness lives under `eval/rag/**` (root tooling, not an app package).
+- Do **not** add production HTTP routes for evaluation.
+- Judge vs answer LLMs: `RAG_EVAL_JUDGE_*` and `RAG_EVAL_ANSWER_*`.
+- Golden dataset: `eval/rag/datasets/conmon-golden.json`.
+- Presentation/features must **not** import `@repo/rag-engine`.

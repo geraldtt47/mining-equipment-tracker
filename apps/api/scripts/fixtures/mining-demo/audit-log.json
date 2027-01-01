@@ -1,0 +1,110 @@
+{
+  "entries": [
+    {
+      "actorEmail": "admin@admin.com",
+      "action": "SITE_CREATED",
+      "resourceType": "site",
+      "resourceLabel": "Valterra Platinum",
+      "details": "Created flotation plant hierarchy with 3 sections.",
+      "ipAddress": "10.42.0.12",
+      "daysAgo": 14,
+      "siteSlug": "valterra-platinum"
+    },
+    {
+      "actorEmail": "admin@admin.com",
+      "action": "SITE_CREATED",
+      "resourceType": "site",
+      "resourceLabel": "Impala Platinum",
+      "details": "Provisioned second demo plant for manager training.",
+      "ipAddress": "10.42.0.12",
+      "daysAgo": 12,
+      "siteSlug": "impala-platinum"
+    },
+    {
+      "actorEmail": "admin@admin.com",
+      "action": "USER_INVITED",
+      "resourceType": "user",
+      "resourceLabel": "Thabo Mokoena",
+      "details": "Invited thabo.mokoena@mining-demo.example.com as Manager.",
+      "ipAddress": "10.42.0.12",
+      "daysAgo": 11
+    },
+    {
+      "actorEmail": "admin@admin.com",
+      "action": "USER_ROLE_CHANGED",
+      "resourceType": "user",
+      "resourceLabel": "Lerato Nkosi",
+      "details": "Changed app role from Artisan to Manager.",
+      "ipAddress": "10.42.0.12",
+      "daysAgo": 10
+    },
+    {
+      "actorEmail": "thabo.mokoena@mining-demo.example.com",
+      "action": "ASSIGNMENT_CREATED",
+      "resourceType": "assignment",
+      "resourceLabel": "Valterra Platinum · A SECTION",
+      "details": "Assigned Bongani Khumalo to section scope.",
+      "ipAddress": "192.168.14.22",
+      "daysAgo": 9,
+      "siteSlug": "valterra-platinum",
+      "sectionIndex": 0
+    },
+    {
+      "actorEmail": "bongani.khumalo@mining-demo.example.com",
+      "action": "INSPECTION_SUBMITTED",
+      "resourceType": "inspection",
+      "resourceLabel": "Cell No. 438FT02-3",
+      "details": "Submitted shift inspection with 2 critical component scores.",
+      "ipAddress": "192.168.14.55",
+      "daysAgo": 3,
+      "hoursAgo": 6,
+      "siteSlug": "valterra-platinum",
+      "sectionIndex": 0,
+      "cellIndex": 0
+    },
+    {
+      "actorEmail": "admin@admin.com",
+      "action": "NOTIFICATION_SETTINGS_CHANGED",
+      "resourceType": "notification_settings",
+      "resourceLabel": "Valterra Platinum alerts",
+      "details": "Enabled every-inspection email notifications.",
+      "ipAddress": "10.42.0.12",
+      "daysAgo": 2,
+      "hoursAgo": 10,
+      "siteSlug": "valterra-platinum"
+    },
+    {
+      "actorEmail": "admin@admin.com",
+      "action": "AI_SETTINGS_CHANGED",
+      "resourceType": "ai_settings",
+      "resourceLabel": "Organization AI",
+      "details": "Enabled AI analysis and queued vectorization.",
+      "ipAddress": "10.42.0.12",
+      "daysAgo": 2,
+      "hoursAgo": 4
+    },
+    {
+      "actorEmail": "mandla.zulu@mining-demo.example.com",
+      "action": "BREAKDOWN_REPORTED",
+      "resourceType": "breakdown_report",
+      "resourceLabel": "Cell No. 440FT21-1",
+      "details": "Reported mechanical breakdown on impeller assembly.",
+      "ipAddress": "192.168.18.41",
+      "daysAgo": 1,
+      "hoursAgo": 2,
+      "siteSlug": "impala-platinum",
+      "sectionIndex": 0,
+      "cellIndex": 0
+    },
+    {
+      "actorEmail": "admin@admin.com",
+      "action": "SITE_ARCHIVED",
+      "resourceType": "site",
+      "resourceLabel": "Flotation Plant (Legacy)",
+      "details": "Archived retired training site from MVP demo data.",
+      "ipAddress": "10.42.0.12",
+      "daysAgo": 0,
+      "hoursAgo": 1
+    }
+  ]
+}

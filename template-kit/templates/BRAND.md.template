@@ -1,0 +1,80 @@
+# BRAND — {{PRODUCT_NAME}}
+
+> Copy to `docs/BRAND.md`. Use for Photoshop, Illustrator, Stitch, and marketing. **Display name** must match [docs/DESIGN.md](./DESIGN.md) **Product identity** and `stitch/mobile/DESIGN.md` YAML `name` / appendix.
+
+## Logo
+
+| Asset | Path | Usage |
+|-------|------|-------|
+| Full logo | `packages/theme/brand/logos/logo-full.svg` | Marketing header, emails |
+| Mark only | `packages/theme/brand/logos/logo-mark.svg` | Favicon, app icon source |
+| Wordmark | `packages/theme/brand/logos/logo-wordmark.svg` | Optional |
+
+### Clear space
+
+Minimum padding around logo: **{{LOGO_CLEAR_SPACE}}** (e.g. height of logo mark)
+
+### Don't
+
+- Stretch or skew logo
+- Change logo colors outside approved palette
+- Place on low-contrast backgrounds
+
+## Color palette (from active theme)
+
+| Role | Hex | Token name |
+|------|-----|------------|
+| Primary | {{PRIMARY_HEX}} | primary |
+| Background | {{BACKGROUND_HEX}} | background |
+| Foreground | {{FOREGROUND_HEX}} | foreground |
+| Accent | {{ACCENT_HEX}} | accent (if used) |
+| Border | {{BORDER_HEX}} | border |
+
+**Source of truth**: run `bun run theme:build` → `packages/theme/dist/brand-tokens.json`
+
+## Typography
+
+| Role | Family | Weights | Files |
+|------|--------|---------|-------|
+| UI | {{FONT_SANS}} | 400, 500, 600 | `packages/theme/brand/fonts/` |
+| Data / code | {{FONT_MONO}} | 400, 500 | |
+
+### Web
+
+Load via `@repo/theme/dist/vars.css` and `font-family` utilities.
+
+### Mobile
+
+Bundle woff2 in Expo; map in Uniwind config.
+
+## Iconography
+
+- **Library**: Lucide (matches Shadcn)
+- **Stroke**: 1.5px default
+- **Size**: 16 / 20 / 24px scale
+
+## Photography / illustration
+
+{{BRAND_VISUAL_TONE}}
+
+## App icons
+
+| Platform | Size | Path |
+|----------|------|------|
+| iOS | 1024×1024 | `apps/mobile/assets/icon.png` |
+| Android adaptive | 432×432 | `apps/mobile/assets/adaptive-icon.png` |
+| Favicon | 32×32 | `apps/marketing/public/favicon.ico` |
+| Desktop | .icns / .ico | `apps/desktop/icons/` |
+
+Generate from `logo-mark.svg` after final logo approval.
+
+## Social / marketing templates
+
+- OG image: 1200×630 — use primary + logo on background token
+- Twitter card: same assets, safe zone center
+
+## Version
+
+- **Brand version**: 1.0
+- **Theme preset**: {{THEME_PRESET}}
+- **Last updated**: {{DATE}}

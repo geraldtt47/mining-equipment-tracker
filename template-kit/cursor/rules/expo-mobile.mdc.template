@@ -1,0 +1,41 @@
+---
+description: Expo mobile — Uniwind, headless hooks, auth client
+globs: apps/mobile/**
+alwaysApply: false
+---
+
+# Mobile app (apps/mobile)
+
+## Data
+
+- Use `@{{PRODUCT_PACKAGE}}/headless` and `@repo/auth/client` — same contracts as dashboard
+- TanStack Query for server state; never `useEffect` + `useState` for fetches
+- **Never** import `convex/react` in app screens; use shared headless hooks
+- `isLoading` → `Skeleton`; `isPending` → `Button` `loading` + `disabled`
+
+## Auth
+
+- `authClient.useSession()` from `@repo/auth/client`
+- `BETTER_AUTH_URL` must reach the preset auth mount (API or Convex HTTP)
+- Passkeys: `expo-better-auth-passkey` when enabled in preset
+
+## Layout
+
+- Root `app/_layout.tsx`: `SafeAreaProvider` + `QueryClientProvider`
+- **All screens inside safe area** except native splash and intentional full-bleed backgrounds
+- Wrap screens in `SafeAreaView` from `react-native-safe-area-context`
+
+## UI
+
+- `@repo/ui-mobile` for native primitives; Uniwind/Tailwind v4 patterns per theme package
+- `Skeleton`, `Spinner`, `Button.loading` from `@repo/ui-mobile` — not `packages/theme`
+- Small forms (≤3–5 fields): `Sheet` or action sheet; full screen/route when forms grow
+
+## API
+
+- Postgres: `@repo/api` inside headless only
+- Convex: product headless dual-config hooks
+
+See [docs/manual/11-loading-and-feedback-states.md](../../docs/manual/11-loading-and-feedback-states.md).
+
+Follow `code-standards` and `dda-architecture`.

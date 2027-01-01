@@ -1,0 +1,142 @@
+---
+description: UI component patterns for loading skeletons, toasts (Sonner), tooltips, and page architecture in the Next.js web app
+alwaysApply: false
+globs: apps/web/components/**,apps/web/app/**
+---
+
+# UI Components
+
+**Responsive:** Mobile-first layouts and breakpoints — see `responsive-web.mdc`.
+
+## Coding style
+
+- Prefer destructuring returned values from hooks and objects for readability (e.g., `const { mutate, isPending } = useMutation(...)`).
+- Follow repository-wide naming, readability, and comment rules in `.cursor/rules/code-standards.mdc` (Copilot mirror: `.github/instructions/code-standards.instructions.md`).
+
+## Shared Package Imports
+
+**Always import domain definitions from `@repo/types` or `@repo/schemas` — never redefine them locally.** This is the single source of truth that keeps all packages in sync and eliminates duplication.
+
+| What | Import from | Example usage |
+|---|---|---|
+| Domain types/interfaces | `@repo/types` | `ChatSession`, `Message`, `UserProfile` |
+| Zod schemas + form value types | `@repo/schemas` | `loginSchema`, `LoginFormValues` |
+| Shared UI primitives | `@repo/ui` | shared components used across web and mobile |
+
+If a type, interface, or schema is used in more than one file — or across multiple packages — it belongs in `@repo/types` or `@repo/schemas`, not in a local file.
+
+## Page Component Architecture
+
+Pages are **thin orchestrators**. They own data fetching, session state, and only the mutations that require coordination across sibling components. All display logic, interaction logic, and self-contained mutations live in focused child components.
+
+### Lean page pattern
+
+```tsx
+export default function ChatPage() {
+  const { data: sessions, isLoading, error } = useQuery({ ... });
+  const { data: session } = authClient.useSession();
+
+  // Only mutations that coordinate across siblings live here
+  const { mutate: createSession, isPending } = useMutation({ ... });
+
+  if (error) return <LoadError message="Failed to load sessions. Please try again." />;
+
+  return (
+    <>
+      {isLoading ? (
+        <PageSkeleton />
+      ) : sessions ? (
+        <>
+          <SessionList sessions={sessions} />
+          <NewSessionButton onCreate={createSession} isPending={isPending} />
+        </>
+      ) : null}
+    </>
+  );
+}
+```
+
+### Error and loading rendering
+
+- **Error early return**: `if (error) return <LoadError message="..." />` before the main JSX — keeps the happy path clean.
+- **Loading ternary**: `{isLoading ? <PageSkeleton /> : data ? <content /> : null}` — one ternary in the return, no nested conditionals.
+
+### Slot / render-prop pattern
+
+Display components that need a context-sensitive action button accept a `ReactNode` prop slot rather than importing the action themselves. This keeps the display component purely presentational.
+
+```tsx
+// ThreadHeader — purely presentational; receives action via slot
+function ThreadHeader({ title, actionButton }: {
+  title: string;
+  actionButton?: React.ReactNode;
+}) {
+  return (
+    <div className="flex items-start justify-between gap-4">
+      <h1>{title}</h1>
+      <div className="flex items-center gap-2">
+        {actionButton}
+      </div>
+    </div>
+  );
+}
+
+// Page — injects the context-aware action
+<ThreadHeader
+  title={thread.title}
+  actionButton={<DeleteThreadButton threadId={thread.id} />}
+/>
+```
+
+### Component directory structure
+
+| Directory | Purpose |
+|---|---|
+| `apps/web/components/app/<domain>/` | Domain-specific display and form components (e.g., `chat/chat-header.tsx`) |
+| `apps/web/components/buttons/<domain>/` | Domain-specific action buttons with self-contained mutations |
+| `apps/web/components/ui/` | shadcn/ui primitives (do not modify — use as-is or extend via composition) |
+| `apps/web/components/errors/` | Reusable full-page error components (e.g., `load-error.tsx`) |
+| `apps/web/components/skeletons/<domain>/` | Page-level and reusable skeleton components |
+| `apps/web/components/threads/` | Thread-specific chat UI components |
+
+## Loading Skeletons
+
+- **Inline pattern** — render skeleton rows inside the same container as real rows via a ternary. One header, no duplicate structure.
+- **No `skeletons/` directory** for inline skeletons — the ternary is self-contained. Create a `components/skeletons/` directory only for page-level skeletons or skeletons reused across multiple pages.
+
+## Toasts (Sonner)
+
+- **`<Toaster position="top-center" />`** is mounted once in `apps/web/app/layout.tsx`.
+- Fire toasts with `import { toast } from "@/lib/toast.ts"` — never import from `sonner` or the shadcn wrapper directly.
+- Use `toast.success(successMessage)` for successful mutations/actions. Use `toast.error(errorMessage)` only when there is no inline form error to show (e.g. non-form API failures).
+- Keep messages short and past-tense: `"Signed in successfully."`, `"Session created."`, `"Changes saved."`.
+- Do **not** show a toast for validation errors — use inline form errors (`setError`) instead.
+
+## Tooltips
+
+- **`<TooltipProvider>`** wraps the app in `apps/web/app/layout.tsx` (single provider).
+- Use tooltips on **icon-only buttons** and any interactive element without a visible text label. Never add a tooltip to an element that already has clear visible text.
+- Import `{ Tooltip, TooltipTrigger, TooltipContent }` from `@/components/ui/tooltip`. The `TooltipProvider` is already mounted globally — do not nest an extra one per component.
+- Pattern:
+  ```tsx
+  <Tooltip>
+    <TooltipTrigger asChild>
+      <Button variant="ghost" size="icon" aria-label="Delete session">
+        <Trash2 className="h-4 w-4" />
+      </Button>
+    </TooltipTrigger>
+    <TooltipContent>Delete session</TooltipContent>
+  </Tooltip>
+  ```
+
+## Loading States
+
+- Use `isPending` from `useMutation` and show `<Loader2 className="animate-spin" />` from `lucide-react` on action buttons during mutations.
+- Disable the button while `isPending` is true to prevent double-submission.
+
+
+
+
+
+
+

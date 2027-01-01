@@ -1,0 +1,17 @@
+---
+description: Lucide Icons MCP for code and design tooling
+alwaysApply: false
+globs: packages/ui/**,packages/ui-mobile/**,apps/web/**,apps/storybook/**,apps/storybook-native/**,prototype/**
+---
+
+Use the Lucide Icons MCP (`lucide-icons`) for icons from lucide.dev during development and when placing icons in design tools (Paper, OpenPencil, Pencil, and Open Design).
+
+**This repo:** web uses `lucide-react` ([packages/ui/components.json](../../packages/ui/components.json) `iconLibrary: lucide`); mobile uses `lucide-react-native`.
+
+## Code
+
+Before picking or implementing a Lucide icon, call this server. Use `lucide_search` or `lucide_get_icon` for the real icon name, then `lucide_get_examples` or `lucide_get_package_info` for the package already in the project.
+
+## Design
+
+Look the icon up with `lucide_get_icon` and place that SVG, instead of drawing a lookalike. OpenPencil takes the markup through `import_svg`. Paper, Pencil, and Open Design get the same SVG through whichever insert, HTML, or SVG path that tool already exposes. Do not swap in a different icon set when the request is for Lucide.

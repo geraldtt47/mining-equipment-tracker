@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "description": "Golden questions for ConMon Manager AI Analysis RAG eval (mining demo).",
+  "cases": [
+    {
+      "id": "disperser-damage",
+      "question": "Which cells have severely damaged dispersers?",
+      "expectedAnswer": "Names flotation cells from submitted inspections where the disperser component has score 1 (severely damaged), including section and cell identifiers from the mining demo sites.",
+      "tags": ["semantic", "critical"]
+    },
+    {
+      "id": "damage-patterns",
+      "question": "What damage patterns appeared in score 1–2 inspections?",
+      "expectedAnswer": "Summarizes recurring severe or defected components (scores 1–2) across submitted inspections, citing cells/sections when available.",
+      "tags": ["semantic"]
+    },
+    {
+      "id": "impala-personnel",
+      "question": "Which personnel runs Impala Platinum?",
+      "expectedAnswer": "Identifies site manager and artisan roster context for the Impala Platinum demo site from org knowledge or inspection metadata.",
+      "tags": ["semantic", "roster"]
+    },
+    {
+      "id": "cell-inspector",
+      "question": "Who inspects cell 440FT01-1?",
+      "expectedAnswer": "Names the artisan or inspector associated with cell 440FT01-1 inspections or roster knowledge.",
+      "tags": ["semantic", "roster"]
+    },
+    {
+      "id": "last-inspection-impala",
+      "question": "When was the last inspection submitted at Impala Platinum?",
+      "expectedAnswer": "Provides the most recent submitted inspection date for Impala Platinum, or states clearly if none match.",
+      "tags": ["semantic", "trends"]
+    },
+    {
+      "id": "critical-rotor",
+      "question": "How many critical rotor inspections were logged last month?",
+      "expectedAnswer": "Uses inspection data for rotor components with critical scores in the recent month window, or explains missing data.",
+      "tags": ["semantic", "critical"]
+    },
+    {
+      "id": "section-bank-a",
+      "question": "Which cells in Flotation Bank A show the worst disperser condition?",
+      "expectedAnswer": "Ranks or lists Bank A cells with lowest disperser scores from vectorized inspection text.",
+      "tags": ["semantic"]
+    },
+    {
+      "id": "valterra-severe",
+      "question": "List severely damaged components at Valterra Plant.",
+      "expectedAnswer": "Lists components with score 1 (or critical band) on Valterra submitted inspections.",
+      "tags": ["semantic"]
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+coverage:
+  range: 70..100
+  round: down
+  precision: 1
+  status:
+    project:
+      default:
+        target: auto
+        threshold: 1%
+    patch:
+      default:
+        target: auto
+
+flag_management:
+  individual_flags:
+    - name: web
+      paths:
+        - apps/web/src/
+    - name: api
+      paths:
+        - apps/api/src/
+    - name: domains
+      paths:
+        - packages/domains/
+        - packages/shared/src/
+
+comment:
+  layout: "reach,diff,flags,files"
+  behavior: default
+  require_changes: false

@@ -1,0 +1,41 @@
+---
+description: React Native component tests using Jest (jest-expo) and React Native Testing Library
+alwaysApply: false
+globs: apps/mobile/**/*.test.tsx,apps/mobile/**/*.test.ts,packages/ui-mobile/**/*.test.tsx,packages/ui-mobile/**/*.test.ts
+---
+
+# Component Tests (Jest + React Native Testing Library)
+
+## Pyramid role
+
+**Mobile middle layer** — same intent as web component tests (~20% of pyramid), different runner.
+
+- **Web:** Vitest + RTL + jsdom → `testing-component.mdc`
+- **Mobile:** Jest + `jest-expo` + `@testing-library/react-native`
+- **Journeys:** Maestro → [docs/manual/07-maestro-mobile-testing.md](../../docs/manual/07-maestro-mobile-testing.md)
+
+Full runbook: [docs/testing/mobile-unit-testing.md](../../docs/testing/mobile-unit-testing.md).
+
+## Default-on rule
+
+When adding a mobile screen or `@repo/ui-mobile` primitive with non-trivial logic, add a colocated `*.test.tsx` in the **same task**.
+
+## Setup
+
+- **Run:** `bun run test` in `apps/mobile/` (Jest — do not use `bun test` here)
+- **Config:** `apps/mobile/jest.config.js`, `jest.setup.ts`
+- **Co-location:** `apps/mobile/components/login-screen.test.tsx`
+
+## Maestro testIDs
+
+Auth and primary flows must expose stable `testID`s documented in [plans/mobile/decisions.md](../../plans/mobile/decisions.md). Jest tests should assert those IDs exist on the login shell.
+
+## Mocking
+
+- `expo-router` (`useRouter`, `usePathname`) — mocked in global setup or per file
+- React Query — provide a test `QueryClient` with `retry: false` when testing data screens
+- Do not hit real API or Postgres from Jest — use `apps/api/test/` for HTTP contracts
+
+## ESLint
+
+Mobile app uses `expo lint`; keep tests free of unused vars and follow [code-standards.mdc](./code-standards.mdc).

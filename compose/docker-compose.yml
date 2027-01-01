@@ -1,0 +1,114 @@
+# Base stack: Express API + web SPA in one container, Postgres alongside.
+# Dokploy: add compose/docker-compose.prod.yml OR compose/docker-compose.development.yml
+
+services:
+  app:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.app
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: ${PORT:-3000}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_HOST: db
+      POSTGRES_PORT: "5432"
+      # DATABASE_URL is built in docker-entrypoint.sh for Prisma migrate
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET}
+      BETTER_AUTH_URL: ${BETTER_AUTH_URL}
+      CLIENT_ORIGIN: ${CLIENT_ORIGIN}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-465}
+      SMTP_SECURE: ${SMTP_SECURE:-true}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      EMAIL_FROM: ${EMAIL_FROM:-ConMon <noreply@mydomain.com>}
+      SEED_ORG_NAME: ${SEED_ORG_NAME:-}
+      SEED_ORG_SLUG: ${SEED_ORG_SLUG:-}
+      SEED_ADMIN_EMAIL: ${SEED_ADMIN_EMAIL:-}
+      SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD:-}
+      SEED_ADMIN_NAME: ${SEED_ADMIN_NAME:-}
+      SEED_MANAGER_EMAIL: ${SEED_MANAGER_EMAIL:-}
+      SEED_MANAGER_PASSWORD: ${SEED_MANAGER_PASSWORD:-}
+      SEED_MANAGER_NAME: ${SEED_MANAGER_NAME:-}
+      SEED_ARTISAN_EMAIL: ${SEED_ARTISAN_EMAIL:-}
+      SEED_ARTISAN_PASSWORD: ${SEED_ARTISAN_PASSWORD:-}
+      SEED_ARTISAN_NAME: ${SEED_ARTISAN_NAME:-}
+      MINIO_ENDPOINT: ${MINIO_ENDPOINT:-}
+      MINIO_PORT: ${MINIO_PORT:-443}
+      MINIO_ACCESS_KEY: ${MINIO_ACCESS_KEY:-}
+      MINIO_SECRET_KEY: ${MINIO_SECRET_KEY:-}
+      MINIO_BUCKET_NAME: ${MINIO_BUCKET_NAME:-conmon-inspections}
+      MINIO_REGION: ${MINIO_REGION:-us-east-1}
+      MINIO_USE_SSL: ${MINIO_USE_SSL:-true}
+      MINIO_FORCE_PATH_STYLE: ${MINIO_FORCE_PATH_STYLE:-true}
+      POWERSYNC_URL: ${POWERSYNC_URL:-http://localhost:8080}
+      POWERSYNC_JWT_ISS: ${POWERSYNC_JWT_ISS:-http://localhost:3000}
+      POWERSYNC_JWT_AUD: ${POWERSYNC_JWT_AUD:-powersync}
+      POWERSYNC_JWT_PRIVATE_KEY_B64: ${POWERSYNC_JWT_PRIVATE_KEY_B64:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+
+  db:
+    image: pgvector/pgvector:pg16
+    restart: unless-stopped
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ../docker/init.sql:/docker-entrypoint-initdb.d/init.sql
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-conmon}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-conmon_dev_password}
+      POSTGRES_DB: ${POSTGRES_DB:-conmon_db}
+    command:
+      - "postgres"
+      - "-c"
+      - "wal_level=logical"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  powersync-db-init:
+    image: pgvector/pgvector:pg16
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PGHOST: db
+      PGUSER: ${POSTGRES_USER}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: ${POSTGRES_DB}
+    volumes:
+      - ../docker/powersync-db-init.sh:/init.sh:ro
+      - ../docker/powersync-init.sql:/init.sql:ro
+    entrypoint: ["/bin/bash", "/init.sh"]
+
+  powersync:
+    # Pinned 2026-08-28 (local verify). Update digest after intentional upgrades.
+    image: journeyapps/powersync-service@sha256:0fc9f65e693c07f1206007acddb87141402c09ef20589e29a0dfe20d57ce80b6
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      powersync-db-init:
+        condition: service_completed_successfully
+    command: ["start", "-r", "unified"]
+    volumes:
+      - ../powersync/config.yaml:/config/config.yaml:ro
+      - ../powersync/sync-rules.yaml:/config/sync-rules.yaml:ro
+    # Quoted defaults — Compose treats `://` in unquoted ${VAR:-url} as interpolation syntax.
+    # PowerSync `!env` requires these names on the container; empty .env keys skip `:-` defaults.
+    environment:
+      POWERSYNC_CONFIG_PATH: /config/config.yaml
+      PS_SOURCE_URI: "postgresql://${POSTGRES_USER:-conmon}:${POSTGRES_PASSWORD:-conmon_dev_password}@db:5432/${POSTGRES_DB:-conmon_db}"
+      PS_STORAGE_URI: "postgresql://${POSTGRES_USER:-conmon}:${POSTGRES_PASSWORD:-conmon_dev_password}@db:5432/powersync"
+      PS_JWKS_URI: "${PS_JWKS_URI:-http://app:3000/api/powersync/keys}"
+      PS_AUTH_AUD: "${PS_AUTH_AUD:-powersync}"
+
+volumes:
+  postgres_data:

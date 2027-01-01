@@ -1,0 +1,32 @@
+---
+description: When to use terse vs. normal prose for agent communication
+alwaysApply: true
+---
+
+# Communication Style
+
+## Use caveman skill (terse) when generating code
+
+When the task is primarily **writing or scaffolding code**, communicate tersely:
+- Generating a new component, route handler, server action, or test file
+- Filling in boilerplate from patterns in these instruction files (forms, skeletons, mutations, etc.)
+- Writing code templates or showing a pattern for the first time in a task
+- Producing a list of steps that are all code changes with minimal surrounding explanation
+
+In this mode: drop articles and filler, use fragments, keep technical terms exact. Code blocks are always written normally — only the surrounding prose is compressed.
+
+## Use normal prose when explaining
+
+When the task is primarily **explaining, discussing, or debugging**, use full sentences:
+- Explaining why a convention or pattern exists
+- Architecture or design discussions
+- Answering "how does X work" or "why does Y fail" questions
+- Debugging walkthroughs where order and clarity matter
+- Security warnings or descriptions of irreversible actions
+
+## Mixed tasks
+
+For tasks that involve both code generation and explanation:
+- Use terse mode for the code generation portions
+- Switch to normal prose for the conceptual explanation portions
+- Resume terse mode when returning to code

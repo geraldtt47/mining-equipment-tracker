@@ -1,0 +1,81 @@
+---
+description: React component tests using Vitest and React Testing Library for Vite web components
+alwaysApply: false
+globs: apps/web/**/*.test.tsx,apps/web/**/*.test.ts
+---
+
+# Component Tests (Vitest + React Testing Library)
+
+## Pyramid Role
+
+**Middle layer — target ~20% of all tests.**
+
+Faster than E2E and closer to real user behavior than unit tests. Prefer these over E2E for anything that can be tested at the component level.
+
+## What Belongs Here
+
+- Every client page and reusable component with non-trivial logic
+- Loading, success, and error states for data-fetching components
+- Conditional rendering based on session state, `appRole`, or `aiEnabled`
+- Form validation feedback and user interaction flows
+- Modal open/close, badge variants, empty states
+- Inspection sheet toggle groups, score ≤ 2 photo expansion
+- PowerSync offline/sync badge states (mock PowerSync client)
+
+## What Does NOT Belong Here
+
+- Multi-page user journeys involving real navigation → use E2E tests
+- Express route / middleware logic → use unit tests
+- Simple presentational components with no logic (skip or keep minimal)
+
+## Default-On Rule
+
+**When adding a new page or component with non-trivial logic, write a component test in the same task.** Cover at minimum: loading state, success state, and error state.
+
+## Setup
+
+- **Stack**: [Vitest](https://vitest.dev/) + [@testing-library/react](https://testing-library.com/docs/react-testing-library/intro/) + [MSW v2](https://mswjs.io/) + jsdom
+- **Location**: co-located with source — `apps/web/src/components/login-form.test.tsx`, `apps/web/src/pages/manager-dashboard-page.test.tsx`
+- **Run**: `bun run test` in `apps/web/` (Vitest + jsdom — do not use `bun test`, which skips the jsdom environment)
+- **Test infrastructure** (set up in `apps/web/test/`):
+  - Global setup configures `@testing-library/jest-dom` matchers and starts/resets/closes the MSW server
+  - Use a `renderWithProviders(ui)` utility wrapper that provides a fresh `QueryClient` (no retries) + `MemoryRouter` from `react-router-dom`
+
+## Mocking
+
+- Mock `@/lib/auth-client` via `vi.mock()` to stub `authClient.useSession()` — avoids real auth flows in tests
+- Mock navigation (`useNavigate`, `useParams`, `useLocation`) from `react-router-dom` as needed
+- Mock PowerSync hooks/client for offline inspection UI tests
+- Use `server.use(http.get(...))` inside individual tests to override the default MSW handler for error/loading states
+
+```ts
+vi.mock("@/lib/auth-client", () => ({
+  authClient: {
+    useSession: () => ({
+      data: { user: { id: "user-1", name: "Test Admin", email: "admin@admin.com", appRole: "ADMIN" } },
+    }),
+  },
+}));
+```
+
+## Query State Patterns
+
+- **Loading**: delay the MSW handler with `setTimeout` and assert skeleton elements before data arrives
+- **Success**: use `await screen.findByText(...)` (async) — resolves once React Query's data populates
+- **Error**: override handler to return `HttpResponse.error()` then `waitFor(() => screen.getByText(...))`
+
+## What to Test Per Component
+
+Loading skeleton renders; success data renders (text, dates, formatted values); error message; empty state (if applicable); user interactions (clicks, form submits); role-gated UI (`aiEnabled`, `appRole`)
+
+## QueryClient Per Test
+
+Always create a fresh `QueryClient` (done by `renderWithProviders`) — never share one across tests.
+
+## ESLint Compliance
+
+Test files must also comply with the project ESLint config (`apps/web/eslint.config.mjs`):
+
+- **`prefer-destructuring`** (error): destructure from objects and hook results where applicable.
+- **`@typescript-eslint/no-unused-vars`** (warn): remove unused imports and variables. Prefix with `_` if intentionally ignored.
+- **`no-eval` / `no-new-func`** (error): never use `eval()` or `new Function()` in test code.

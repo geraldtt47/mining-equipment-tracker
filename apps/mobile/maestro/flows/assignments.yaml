@@ -1,0 +1,7 @@
+appId: com.assetconmon.tracker
+env:
+  AUTH_EMAIL: ${AUTH_EMAIL}
+  AUTH_PASSWORD: ${AUTH_PASSWORD}
+---
+- runFlow:
+    file: login.yaml

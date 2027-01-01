@@ -1,0 +1,42 @@
+{
+  "Disperser": {
+    "slug": "disperser",
+    "before": "disperser-before-1.jpg",
+    "after": "disperser-after-1.jpg"
+  },
+  "Rotor": {
+    "slug": "rotor",
+    "before": "rotor-before.jpg",
+    "after": "rotor-after-1.jpg"
+  },
+  "Draft tube": {
+    "slug": "draft-tube",
+    "before": "draft-tube-before-1.jpg",
+    "after": "draft-tube-after-1.jpg"
+  },
+  "Stand pipe": {
+    "slug": "stand-pipe",
+    "before": "stand-pipe-before-1.jpg",
+    "after": "stand-pipe-after-1.jpg"
+  },
+  "Stator": {
+    "slug": "stator",
+    "before": "stator-before.jpg",
+    "after": "stator-after.jpg"
+  },
+  "V-belts": {
+    "slug": "v-belt",
+    "before": "v-belt-before-1.jpg",
+    "after": "v-belt-after-1.jpg"
+  },
+  "Motor Pulley": {
+    "slug": "motor-pulley",
+    "before": "motor-pulley-before-1.jpg",
+    "after": "motor-pulley-after-1.jpg"
+  },
+  "Air pipe": {
+    "slug": "air-pipe",
+    "before": "air-pipe-before.jpg",
+    "after": "air-pipe-after.jpg"
+  }
+}

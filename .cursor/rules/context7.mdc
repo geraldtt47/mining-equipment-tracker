@@ -1,0 +1,19 @@
+---
+description: Fetch current library docs via Context7 MCP or plugin
+alwaysApply: false
+---
+
+Use Context7 to fetch current documentation whenever the user asks about a library, framework, SDK, API, CLI tool, or cloud service — even well-known ones (React, Prisma, Express, Tailwind, Expo, etc.). Includes API syntax, configuration, version migration, library-specific debugging, setup, and CLI usage. Prefer this over web search for library docs.
+
+**Repo wiring:** [`.mcp.json`](../../.mcp.json) (stdio MCP) and [`.cursor/settings.json`](../settings.json) (`context7-plugin`). Set `CONTEXT7_API_KEY` per [`.env.example`](../../.env.example); export before launching Cursor or add the key to your local MCP `env` block (never commit secrets).
+
+Do not use for: refactoring, writing scripts from scratch, debugging business logic, code review, or general programming concepts.
+
+## Steps
+
+1. Start with `resolve-library-id` using the library name and the user's question, unless the user provides an exact library ID in `/org/project` format
+2. Pick the best match (ID format: `/org/project`) by: exact name match, description relevance, code snippet count, source reputation (High/Medium preferred), and benchmark score (higher is better). If results do not look right, try alternate names or queries
+3. `query-docs` with the selected library ID and the user's full question (not single words)
+4. Answer using the fetched docs
+
+Invoke manually with `@context7` when editing unrelated files.

@@ -1,0 +1,45 @@
+---
+description: "Curated codebase inventory — read order and structural update triggers"
+alwaysApply: true
+---
+
+# Codebase inventory
+
+Curated **where-to-edit** maps live under [docs/codebase/README.md](../../docs/codebase/README.md). Product narrative and API tables stay in `docs/product/` — do not duplicate them in inventory files.
+
+## Agent read order
+
+1. [docs/product/project-summary.md](../../docs/product/project-summary.md) and [docs/product/system-architecture.md](../../docs/product/system-architecture.md) (or [ARCHITECTURE.md](../../ARCHITECTURE.md)) for product and tier context.
+2. When exploring **unfamiliar structure** or choosing which files to open first, read [docs/codebase/README.md](../../docs/codebase/README.md), then the zone `CODEBASE_INVENTORY.md` for the area you will touch (`apps/web`, `apps/api`, `packages/domains`, etc.).
+3. Use [docs/product/project-implementation-plan.md](../../docs/product/project-implementation-plan.md) for route/API contracts when implementing features.
+
+Bridge page: [docs/product/project-codebase-inventory.md](../../docs/product/project-codebase-inventory.md).
+
+## Structural update triggers (required)
+
+Update the **owning** zone [CODEBASE_INVENTORY.md](../../docs/codebase/README.md) (and any linked core doc such as `docs/codebase/apps/api/core-http-and-jobs.md` if split out) when:
+
+- A new top-level folder or Bun/Turbo **workspace** is added
+- A new **app** or `packages/domains/*` (or equivalent domain) package is added
+- A new **major** Express router mount, React Router segment group, Compose service, or inventory-cross-linked path is added
+- A file listed in a zone **Core file guide** manifest is added, removed, moved, or renamed
+- Inventory text names a path that changed structurally
+
+After such edits, bump **`last verified: YYYY-MM-DD`** in every inventory file you changed.
+
+## Non-triggers (do not require inventory updates)
+
+- Routine new files inside folders already described at L0 (e.g. another page under `apps/web/src/pages/manager/`)
+- Internal helpers that do not change public API or Core guide entry points
+- Test-only files unless they replace a documented control-plane file
+
+## Documentation depth
+
+- **L0–L1** — folders and key configs/entry files (tables and short bullets).
+- **L2 Core file guide** — bounded control-plane list only; each file uses Role / Entry points / Control flow / Change guide / Boundaries.
+- **L3** — entry **symbols** (exports, handlers, job names) as bullets — **not** line-by-line or per-function catalogs.
+- Do **not** document `node_modules/`, build artifacts, or generated trees as hand-maintained inventory (note `graphify-out/` as generated in tooling inventory only).
+
+## Paired AI docs
+
+After editing [AGENTS.md](../../AGENTS.md) for inventory-related onboarding, run `bun run sync:ai-docs`.

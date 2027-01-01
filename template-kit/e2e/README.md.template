@@ -1,0 +1,24 @@
+# E2E tests ({{PROJECT_NAME}})
+
+Playwright workspace with **Postgres test database isolation**. See [docs/testing/e2e-test-database.md](../docs/testing/e2e-test-database.md).
+
+## Setup
+
+1. `docker compose up -d`
+2. Copy `e2e/.env.example` → `{{ENV_TEST_REL}}`
+3. `bun run e2e:db:setup`
+4. `bun run --cwd e2e test`
+
+Stop any dev server on `{{PLAYWRIGHT_BASE_URL}}` before E2E unless `E2E_REUSE_DEV_SERVER=1`.
+
+## Layout
+
+```
+e2e/
+├── lib/           load-test-env, ensure-test-database, global setup/teardown
+├── scripts/       db:setup, db:reset
+├── tests/         product journeys (add per CONTEXT.md)
+└── playwright.config.ts
+```
+
+Wire `{{SEED_USERS_SCRIPT}}` in your primary app before running setup.

@@ -1,0 +1,104 @@
+# After CI succeeds on branch `master`, build-push to GHCR and trigger Dokploy (GitHub Environment: production).
+# Reference: asset-conmon-tracker .github/workflows/deploy-production.yml
+
+name: Deploy Production
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [master]
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build-and-push:
+    name: Build and push app image to GHCR
+    runs-on: ubuntu-latest
+    if: >
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_branch == 'master'
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+
+      - name: Free disk space for image build
+        uses: jlumbroso/free-disk-space@main
+        with:
+          tool-cache: false
+          android: true
+          dotnet: true
+          haskell: true
+          large-packages: true
+          docker-images: true
+          swap-storage: true
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.repository_owner }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - id: meta
+        run: |
+          short_sha=$(echo "${{ github.event.workflow_run.head_sha }}" | cut -c1-7)
+          echo "short_sha=$short_sha" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/Dockerfile.app
+          platforms: linux/amd64
+          push: true
+          provenance: false
+          sbom: false
+          tags: |
+            ghcr.io/${{ github.repository }}:master
+            ghcr.io/${{ github.repository }}:sha-${{ steps.meta.outputs.short_sha }}
+
+  deploy:
+    name: Trigger Dokploy production deploy
+    runs-on: ubuntu-latest
+    needs: build-and-push
+    if: >
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_branch == 'master'
+    environment: production
+    steps:
+      - name: Trigger Dokploy deployment
+        env:
+          COMMIT_MESSAGE: ${{ github.event.workflow_run.head_commit.message }}
+          COMMIT_SHA: ${{ github.event.workflow_run.head_sha }}
+          DOKPLOY_WEBHOOK_URL: ${{ secrets.DOKPLOY_WEBHOOK_URL }}
+        run: |
+          if [ -z "$DOKPLOY_WEBHOOK_URL" ]; then
+            echo "DOKPLOY_WEBHOOK_URL is not set in the production environment."
+            exit 1
+          fi
+
+          payload=$(jq -n \
+            --arg ref "refs/heads/master" \
+            --arg id "$COMMIT_SHA" \
+            --arg msg "$COMMIT_MESSAGE" \
+            --arg repo "${{ github.repository }}" \
+            '{ref: $ref, head_commit: {id: $id, message: $msg}, repository: {full_name: $repo}}')
+
+          response=$(curl -s -o /tmp/dokploy-response.txt -w "%{http_code}" -X POST \
+            "$DOKPLOY_WEBHOOK_URL" \
+            -H "Content-Type: application/json" \
+            -H "X-GitHub-Event: push" \
+            -d "$payload")
+
+          if [ "$response" -ne 200 ]; then
+            echo "Dokploy deploy failed with HTTP $response"
+            cat /tmp/dokploy-response.txt
+            exit 1
+          fi
+
+          echo "Dokploy production deployment triggered successfully."

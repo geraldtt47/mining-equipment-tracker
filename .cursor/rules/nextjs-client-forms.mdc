@@ -1,0 +1,61 @@
+---
+description: Form handling with React Hook Form, Zod validation, and mutation patterns in the Next.js web app
+alwaysApply: false
+globs: apps/web/components/**,apps/web/app/**
+---
+
+# Forms (React Hook Form + Zod)
+
+- **Form library**: Use `react-hook-form` with `zod` for schema validation.
+- **Single source of truth**: Zod schemas live in `packages/schemas/src/` and are imported in **both** form components (client) and API route handlers (server). This is the canonical source of validation logic — never duplicate a schema or define a parallel one locally. If a new validation rule is needed, add it to the shared schema in `@repo/schemas`, not inline in the component.
+
+- **API payloads**: API request/response payload schemas belong in `@repo/schemas` so the client can reuse types and, where useful, client-side validation.
+- **Form value types**: types derived from schemas via `z.infer` (e.g., `CreateSessionFormValues`, `LoginFormValues`) are re-exported from `@repo/schemas`. Import them instead of re-declaring the shape locally.
+- **Validation schema**: import schemas from `@repo/schemas` in form components.
+- **String trimming**: always call `.trim()` on string fields in Zod schemas to strip leading/trailing whitespace before validation. This applies to all string fields (names, emails, etc.) in shared schemas.
+- **Maximum lengths**: always add `.max()` constraints to string fields in shared schemas to cap input size and mitigate abuse. Suggested maxima: name 100, email 254, password 128, message/body 20000. Provide helpful error messages so users understand limits.
+- **Pattern**:
+  ```tsx
+  import { useForm } from "react-hook-form";
+  import { zodResolver } from "@hookform/resolvers/zod";
+  import { loginSchema, type LoginFormValues } from "@repo/schemas";
+
+  const form = useForm<LoginFormValues>({
+    resolver: zodResolver(loginSchema),
+    defaultValues: { email: "", password: "" },
+  });
+  ```
+- **Form submission with mutations**:
+  - Use `useMutation` from TanStack Query to handle the API call.
+  - Prefer destructuring returned values from mutations/hooks for readability (e.g., `const { mutate, isPending } = useMutation(...)`).
+  - After successful mutation, call `queryClient.invalidateQueries({ queryKey: ["key"] })` to refresh affected data.
+  - Fire a success toast with `toast.success(successMessage)` after mutation succeeds and queries are invalidated. Import from `@/lib/toast.ts` — not `sonner`.
+  - Do **not** show a toast for validation errors — React Hook Form handles inline field errors.
+  - When there are validation errors, do **not** reset the form — keep the user's input so they can correct it.
+- **Example pattern**:
+  ```tsx
+  import { toast } from "@/lib/toast.ts";
+
+  const form = useForm<NewSessionFormValues>({ resolver: zodResolver(newSessionSchema) });
+  const queryClient = useQueryClient();
+  const { mutate, isPending } = useMutation({
+    mutationFn: (data: NewSessionFormValues) =>
+      fetch("/api/chat/sessions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      }).then((r) => r.json()),
+    onSuccess: async (data) => {
+      await queryClient.invalidateQueries({ queryKey: ["sessions"] });
+      toast.success("Session created.");
+      router.push(`/dashboard/chat/${data.threadId}`);
+    },
+  });
+  const onSubmit = form.handleSubmit((data) => mutate(data));
+  ```
+
+
+
+
+
+

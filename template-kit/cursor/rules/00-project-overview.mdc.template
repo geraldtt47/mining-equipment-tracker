@@ -1,0 +1,33 @@
+---
+description: "{{PROJECT_NAME}} monorepo overview, commands, and scoped rules index"
+alwaysApply: true
+---
+
+# {{PROJECT_NAME}} — Project Overview
+
+Bun + Turborepo · **Preset:** `{{PRESET_NAME}}` · **Topology:** `{{TOPOLOGY}}` · **DB:** `{{DATABASE_PROVIDER}}`
+
+Full index: [AGENTS.md](../../AGENTS.md) · Agent context: [CONTEXT.md](../../CONTEXT.md) · Copilot: `.github/copilot-instructions.md`
+
+## Workspaces
+
+{{WORKSPACE_TABLE}}
+
+## Commands
+
+- `bun install` / `bun dev` / `bun run lint` / `bun run type-check` / `bun run build`
+- `bun run sync:ai-docs` — Cursor ↔ Copilot parity check
+{{DATABASE_COMMANDS}}
+
+## Essentials
+
+- Product logic: `@{{PRODUCT_PACKAGE}}` (+ `./headless`)
+- Platform: `@repo/auth`, `@repo/database`, `@repo/payments`, `@repo/theme`
+- Auth: `@repo/auth` config; see CONTEXT.md for mount point
+
+## Scoped rules
+
+- Global: `code-standards`, `agent-communication`, `dda-architecture`
+{{ENABLED_RULES_LIST}}
+
+After editing AI docs, run `bun run sync:ai-docs`.
